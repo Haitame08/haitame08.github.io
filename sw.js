@@ -1,4 +1,4 @@
-const C='4thewin-gh-6',F=['./','manifest.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
+const C='4thewin-gh-7',F=['./','manifest.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==C&&k.startsWith('4thewin-gh'))await caches.delete(k);await self.clients.claim()})()));
 const keep=(n,k,req)=>caches.open(n).then(async c=>{const h=await c.match(k);if(h)return h;const r=await fetch(req);if(r.ok&&/image|script|wasm/.test(r.headers.get('content-type')))c.put(k,r.clone());return r});
