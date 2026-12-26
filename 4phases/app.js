@@ -1,5 +1,5 @@
 'use strict';
-const VER='26/12/2026 a';
+const VER='26/12/2026 b';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(n*864e5));
 const long=n=>fmt(n,{weekday:'long',day:'numeric',month:'long'}),short=n=>fmt(n,{day:'numeric',month:'short'}),full=n=>fmt(n,{day:'numeric',month:'long',year:'numeric'}),cap=s=>s[0].toUpperCase()+s.slice(1);
