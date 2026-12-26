@@ -1,5 +1,5 @@
 'use strict';
-const VER='26/12/2026 c';
+const VER='26/12/2026 d';
 const SRV=''; // adresse du service d'envoi des rappels, voir serveur/worker.js ; vide : rappels par l'agenda du téléphone
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(n*864e5));
@@ -396,4 +396,6 @@ if('serviceWorker'in navigator&&location.protocol!=='file:'){const c0=navigator.
   // première visite passée par 4THEWIN, voisine sur la même adresse : on lui rend sa page d'accueil en cache
   if(c0&&!mien)fetch(new URL('../',location.href)).catch(()=>{});
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data!=='noter')return;V.t='not';V.scr=null;V.not=null;if(ST&&!LOCK){ferme();calc();render()}});navigator.serviceWorker.register('sw.js').then(r=>REG=r).catch(()=>{});let fait=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!mien||fait)return;const t=()=>{if(libre()&&!LOCK){fait=1;location.reload()}else setTimeout(t,5000)};t()})}
-load().then(()=>{calc();const hi=location.hash;if(hi)history.replaceState(null,'',location.pathname);if(hi==='#noter'){V.t='not';V.not=null}render();if(!LOCK&&!ST.inv&&/i=/.test(hi))inviter(hi,1);rappelVerif();if(LOCK&&LK.c)setTimeout(face,350)});
+function ancre(){const h=location.hash;if(!h)return;history.replaceState(null,'',location.pathname);if(h==='#noter'){V.t='not';V.scr=null;V.not=null}if(!LOCK&&!ST.inv&&/i=/.test(h))inviter(h,1)}
+addEventListener('hashchange',()=>{if(!ST||!location.hash)return;ancre();render()});
+load().then(()=>{calc();ancre();render();rappelVerif();if(LOCK&&LK.c)setTimeout(face,350)});
