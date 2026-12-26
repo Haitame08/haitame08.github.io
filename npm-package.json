@@ -1,0 +1,17 @@
+{
+  "name": "npm",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@lobehub/fluent-emoji-3d": "^1.1.0",
+    "bwip-js": "^4.11.4",
+    "zxing-wasm": "^3.1.9"
+  }
+}

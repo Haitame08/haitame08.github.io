@@ -1,0 +1,35 @@
+/* ---------- scanner de produits ---------- */
+const ZB=IB.replace('img/','zx/');let SC=null,ZP=null;
+const zx=()=>ZP||(ZP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=ZB+'zxing.js';s.onload=()=>{try{ZXingWASM.prepareZXingModule({overrides:{locateFile:f=>new URL(ZB+f,document.baseURI).href},fireImmediately:true}).then(()=>ok(ZXingWASM),ko)}catch(e){ko(e)}};s.onerror=ko;document.head.appendChild(s)}).catch(e=>{ZP=null;throw e}));
+const ZO={formats:['EAN13','EAN8','UPCA','UPCE','QRCode','DataMatrix'],tryHarder:true,maxNumberOfSymbols:1};
+// un code produit valable : 8, 12 ou 13 chiffres avec une clé juste
+const gtin=t=>{t=String(t||'').replace(/\s/g,'');const u=t.match(/\/01\/(\d{8,14})/)||t.match(/^\]?[A-Za-z]?\d?\(?01\)?(\d{14})/);if(u)t=u[1];if(!/^\d{8,14}$/.test(t))return'';if(t.length===14&&t[0]==='0')t=t.slice(1);if(t.length===12)t='0'+t;const d=[...t].map(Number),k=d.pop();return(10-d.reverse().reduce((s,n,i)=>s+n*(i%2?1:3),0)%10)%10===k?t:''};
+function scstop(){if(!SC)return;const s=SC;SC=null;clearTimeout(s.t);s.st&&s.st.getTracks().forEach(t=>t.stop())}
+function scan(){scstop();sheet('Scanner un produit',`<div class="cam" id="cam"><video id="cv" playsinline muted autoplay></video><i class="vz"></i><p id="cm" role="status">Ouverture de l’appareil photo</p><button class="chip" id="tl" data-a="sclight" hidden>Lampe</button></div>
+  <p class="g s mt">Place le code-barres du paquet dans le cadre. La lecture est automatique.</p><label for="cc" class="mt">Ou tape les chiffres sous le code-barres</label><div class="row" style="gap:8px"><input class="in f" id="cc" inputmode="numeric" autocomplete="off" placeholder="3017620422003"><button class="btn p sm" style="width:auto" data-a="sccode">Chercher</button></div>
+  <label class="btn o mt" style="cursor:pointer">Lire une photo du code-barres<input class="sr" type="file" accept="image/*" data-scf></label>`);sccam()}
+async function sccam(){const s=SC={t:0,n:'',k:0},m=t=>{const e=$('#cm');if(e&&SC===s)e.textContent=t};
+  const lib=zx();lib.catch(()=>{});
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'x'};const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});if(SC!==s){st.getTracks().forEach(t=>t.stop());return}s.st=st;const v=$('#cv');v.srcObject=st;await v.play().catch(()=>{});
+    const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.torch)$('#tl').hidden=false;if(cp.focusMode&&cp.focusMode.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}
+  catch(e){if(SC===s){$('#cam').classList.add('off');m(e.name==='NotAllowedError'?'L’accès à l’appareil photo est refusé. Autorise-le dans Réglages, ou tape les chiffres.':'L’appareil photo ne s’ouvre pas ici. Tape les chiffres ou choisis une photo.')}return}
+  let Z;try{Z=await lib}catch(e){m('Le lecteur n’a pas pu se charger. Vérifie ta connexion, ou tape les chiffres.');return}
+  m('Vise le code-barres');const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let i=0;
+  const go=async()=>{if(SC!==s)return;const v=$('#cv');if(!v)return scstop();if(v.videoWidth&&v.readyState>1){
+      // une lecture sur trois sur l'image entière, les autres sur le cadre
+      const W=v.videoWidth,H=v.videoHeight,all=++i%3===0,w=all?W:Math.min(W,H*1.35)*.86,h=all?H:Math.min(H,w*.62),k=Math.min(1,1100/w);c.width=w*k;c.height=h*k;x.drawImage(v,(W-w)/2,(H-h)/2,w,h,0,0,c.width,c.height);
+      try{const r=await Z.readBarcodes(x.getImageData(0,0,c.width,c.height),ZO);if(SC!==s)return;const g=r.map(q=>gtin(q.text)).find(Boolean);if(g){if(s.n===g||g.length>8){if(navigator.vibrate)navigator.vibrate(60);return product(g)}s.n=g}else if(r.length&&r[0].text)m('Ce code n’est pas un code produit. Vise le code-barres avec les chiffres.')}catch(e){}}
+    s.t=setTimeout(go,110)};go()}
+async function scfile(f){try{const Z=await zx(),r=await Z.readBarcodes(f,{...ZO,tryRotate:true,tryInvert:true}),g=r.map(q=>gtin(q.text)).find(Boolean);g?product(g):toast('Aucun code-barres lisible sur cette photo.')}catch(e){toast('Cette photo ne s’ouvre pas.')}}
+const offu=c=>`https://world.openfoodfacts.org/api/v2/product/${c}.json?app_name=4THEWIN&fields=code,product_name,product_name_fr,generic_name_fr,brands,quantity,serving_quantity,serving_size,nutriments,image_front_small_url`;
+async function product(c){scstop();const old=D.mine.find(f=>f[9]===c);if(old){FS={f:old,q:old[5]};return fqty()}
+  sheet('Recherche du produit',`<div class="ld"><i></i><p>Code <span class="num">${esc(c)}</span></p></div>`);const here=()=>!!$('.ld');let j;
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12e3);let r=await fetch(offu(c),{signal:ac.signal});clearTimeout(t);if(r.status===404)j={status:0};else if(!r.ok)throw 0;else j=await r.json()}catch(e){if(here())scmiss(c,'Pas de réponse d’Open Food Facts. Vérifie ta connexion et réessaie.',1);return}
+  if(!here())return;const p=j.product;if(!j.status||!p)return scmiss(c,'Ce produit n’est pas encore dans la base. Recopie l’étiquette une fois : le prochain scan le retrouvera ici.');
+  const n=p.nutriments||{},N=k=>{const v=num(n[k]);return isFinite(v)&&v>=0?v:null},br=String(p.brands||'').split(',')[0].trim(),nm=String(p.product_name_fr||p.product_name||p.generic_name_fr||'').trim().slice(0,70),name=nm?nm+(br&&!norm(nm).includes(norm(br))?` (${br.slice(0,30)})`:''):br,has=k=>n[k]!=null&&n[k]!=='';
+  let k=has('energy-kcal_100g')?N('energy-kcal_100g'):has('energy-kj_100g')?N('energy-kj_100g')/4.184:has('energy_100g')?N('energy_100g')/4.184:null;const P=has('proteins_100g')?N('proteins_100g'):null,G=has('carbohydrates_100g')?N('carbohydrates_100g'):null,L=has('fat_100g')?N('fat_100g'):null;
+  if(k===null&&P!==null&&G!==null&&L!==null)k=P*4+G*4+L*9;const sv=num(p.serving_quantity),q=sv>0&&sv<=1000?Math.round(sv):100,im=/^https:\/\/images\.openfoodfacts\.org\//.test(p.image_front_small_url||'')?p.image_front_small_url:'';
+  if(!name||k===null||P===null||G===null||L===null||k>950||P+G+L>105)return scmiss(c,'La fiche de ce produit est incomplète. Complète avec l’étiquette, je le garde pour la prochaine fois.',0,{n:name,k,p:P,g:G,l:L,q,im});
+  FS={f:[name,Math.round(k),+P.toFixed(1),+G.toFixed(1),+L.toFixed(1),q,q+' g',null,im,c],q,neu:1};fqty()}
+function scmiss(c,t,re,o={}){FC='';SCN={c,im:o.im||''};const z=v=>v===null||v===undefined?'':fr(v,1).replace(/\s/g,'');sheet(re?'Pas de connexion':o.n?'Produit à compléter':'Produit inconnu',`<p class="g">${t}</p>${re?`<button class="btn p mt" data-a="scre" data-c="${esc(c)}">Réessayer</button><p class="g s mt2">Ou recopie l’étiquette :</p>`:''}<div class="mt">${inps([['n','Nom du produit',o.n||'','text'],['k','Calories pour 100 g',z(o.k)],['p','Protéines pour 100 g',z(o.p)],['g','Glucides pour 100 g',z(o.g)],['l','Lipides pour 100 g',z(o.l)],['q','Ta portion en g',String(o.q||100)]])}</div><button class="btn p mt2" data-a="fnewok">Garder ce produit</button><button class="btn o mt" data-a="scan">Scanner un autre produit</button>`)}
+let SCN=null;

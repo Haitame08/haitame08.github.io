@@ -1,0 +1,101 @@
+#gym80|Sygnum, à poids guidés|gs|machine|gym80
+Seated Chest Press|développé assis|pec|tri,avt|G|2.5|1|dcm|prs
+Incline Chest Press|développé incliné|pec|tri,avt|G|2.5|1|dim|
+Inner Chest Press|développé intérieur des pecs|pec|tri|G|2.5|1|dsm|
+Butterfly|écarté bras tendus|pec||L|2.5|1|ecm|
+Butterfly With Pads|écarté avec coussins|pec||L|2.5|1|ecm|
+Chest Crossover|écarté croisé|pec||L|2.5|1|ecp|
+Standing Chest Crossover|écarté croisé debout|pec||L|2.5|1|ecp|
+Butterfly Reverse|oiseau|arr|dos|L|2.5|1|oim|
+Shoulder Press|développé épaules|avt|tri,lat|G|2.5|1|dem|prs
+Neck Press|développé derrière la nuque|avt|tri,lat|G|2.5|1|dem|
+Shoulder Lateral Raise|élévations latérales|lat||L|2.5|1|elm|
+Standing Lateral Raise|élévations latérales debout|lat||L|2.5|1|emd|
+Lat Pulldown|tirage vertical|dos|bi|G|2.5|0|tiv|lat
+Iso Lat|tirage vertical bras indépendants|dos|bi|G|2.5|1|tvm|
+Seated Row|rowing appui poitrine|dos|arr,bi|G|2.5|1|rap|row
+Seated Row sans appui|rowing assis sans appui|dos|arr,bi,lom|G|2.5|1|rps|row
+Rowing Station|rowing à la poulie|dos|arr,bi|G|2.5|1|rps|row
+Pull Over|pull-over|dos||L|2.5|0|pom2|
+Chinning Dipping|tractions et dips assistés|dos|bi,tri|G|2.5|0|trm|tractions;dips
+Dip Machine|dips assis|tri|pec|G|2.5|0|dtm|
+Biceps Machine|curl pupitre|bi||L|2.5|1|cpm|
+Biceps Horizontal|curl bras à l’horizontale|bi||L|2.5|1|cas|
+Triceps Extension|extension triceps|tri||L|2.5|1|etm|
+Triceps Overhead|extension triceps au-dessus de la tête|tri||L|2.5|1|eom|
+Forearms|avant-bras|ava||L|2.5|0|gri|flexion;extension
+Abdominal|crunch|abd||L|2.5|0|crm|
+Lying Abdominal|crunch allongé|abd||L|2.5|0|crm|
+Special Abdominal|crunch complet|abd||L|2.5|0|cma2|
+Twister|rotation du buste|abd||L|2.5|2|rot|
+Lower Back|extension lombaire|lom||L|2.5|0|lbk|
+Seated Leg Press|presse assise|qua|fes,add|G|5|1|prh|leg
+Lying Leg Press|presse allongée|qua|fes,add|G|5|1|prh|leg
+Leg Extension|extension des jambes|qua||L|2.5|1|lex|
+Lying Leg Curl|flexion des jambes allongé|isc||L|2.5|1|lcl|lc
+Seated Leg Curl|flexion des jambes assis|isc||L|2.5|1|lca|lc
+Standing Leg Curl|flexion des jambes debout|isc||L|2.5|2|lcd|
+Bootymizer|poussée de hanches|fes|isc|G|5|0|hip|ht
+Kneeling Glutes Kick|poussée fessiers à genoux|fes|isc|L|2.5|2|kbm|
+Radial Glutes Kick|poussée fessiers arrondie|fes|isc|L|2.5|2|kbm|
+Total Hip|hanche multidirection|fes|add|L|2.5|2|abp|extension arrière;abduction;adduction;flexion avant
+Abduction|abducteurs|fes||L|2.5|0|abm|abd
+Standing Abduction|abduction debout|fes||L|2.5|2|abp|
+Adduction|adducteurs|add||L|2.5|0|adm|
+Standing Calf Raise|mollets debout|mol||L|5|1|mdm|cal
+Seated Calf Press|mollets assis|mol||L|2.5|1|mas|cal
+Donkey Calf Raise|mollets âne|mol||L|5|0|mda|
+#gym80|Pure Kraft, à disques|gp|disques|Pure Kraft
+Bench Press Dual|développé couché bras indépendants|pec|tri,avt|G|2.5|1|dcm|
+Seated Chest Press Dual|développé assis bras indépendants|pec|tri,avt|G|2.5|1|dcm|
+Incline Chest Press Dual|développé incliné bras indépendants|pec|tri,avt|G|2.5|1|dim|
+Decline Chest Press Dual|développé décliné bras indépendants|pec|tri|G|2.5|1|ddm|
+Chest Butterfly Dual|écarté bras indépendants|pec||L|2.5|1|ecm|
+Chest Crossover Dual|écarté croisé bras indépendants|pec||L|2.5|1|ecp|
+Lying Inner Chest Dual|développé intérieur des pecs allongé|pec|tri|G|2.5|1|dsm|
+Shoulder Press Dual|développé épaules bras indépendants|avt|tri,lat|G|2.5|1|dem|
+Neck Press|développé derrière la nuque|avt|tri,lat|G|2.5|0|dem|
+Viking Press|développé debout|avt|tri,lat|G|2.5|0|dla|
+Shoulder Lateral Raise Dual|élévations latérales bras indépendants|lat||L|2.5|1|elm|
+Standing Lateral Raise|élévations latérales debout|lat||L|2.5|1|emd|
+Butterfly Reverse Dual|oiseau bras indépendants|arr|dos|L|2.5|1|oim|
+Lat Pulldown Dual|tirage vertical bras indépendants|dos|bi|G|2.5|1|tvm|
+High Row Dual|rowing haut bras indépendants|dos|arr,tra,bi|G|2.5|1|rap|
+Seated Row Dual|rowing assis bras indépendants|dos|arr,bi|G|2.5|1|rap|prise neutre;prise large
+Power Row Dual|rowing puissance bras indépendants|dos|arr,bi|G|2.5|1|rap|
+Low Row|rowing bas|dos|arr,bi|G|2.5|1|rap|
+Bent Over Row|rowing buste penché|dos|arr,bi,lom|G|2.5|0|rtb|
+Rowing 55 degrés|rowing incliné à 55 degrés|dos|arr,bi|G|2.5|0|rtc|
+T-Bar Row|rowing T-bar appui poitrine|dos|arr,bi|G|2.5|0|rtc|prise neutre;prise large
+Pullover|pull-over|dos||L|2.5|0|pom2|
+Biceps Curl|curl pupitre|bi||L|2.5|0|cpm|
+Biceps Curl Dual|curl bras indépendants|bi||L|2.5|1|cpm|
+Biceps Overhead|curl bras au-dessus de la tête|bi||L|2.5|0|cph2|
+Triceps Dip Dual|dips assis bras indépendants|tri|pec|G|2.5|1|dtm|
+Triceps Extension|extension triceps|tri||L|2.5|1|etm|
+Overhead Triceps|extension triceps au-dessus de la tête|tri||L|2.5|0|eom|
+Abdominal Crunch|crunch|abd||L|2.5|0|crm|
+Rotating Ab Crunch|crunch avec rotation|abd||L|2.5|0|crm|de face;de côté
+Lying Abdominal|crunch allongé|abd||L|2.5|0|crm|
+Ab Swing|relevé de bassin|abd||L|2.5|0|cma2|
+Leg Press 45 linéaire|presse à 45 degrés|qua|fes,add|G|5|1|pre|leg
+Leg Press 45 pivot|presse à 45 degrés à pivot|qua|fes,add|G|5|1|pre|leg
+Seated Leg Press Dual|presse assise jambes indépendantes|qua|fes,add|G|5|1|prh|leg
+Vertical Leg Press|presse verticale|qua|fes,add|G|5|0|pre|leg
+Hack Squat|hack squat|qua|fes,add|G|5|0|hsq|leg
+Pendulum Squat|pendulum squat|qua|fes,add|G|5|0|pen|sq
+Belt Squat|squat à la ceinture|qua|fes,add|G|5|0|bsq|sq
+Squat Machine|machine à squat|qua|fes,add|G|5|0|psq|sq
+Leg Extension|extension des jambes|qua||L|2.5|1|lex|
+Lying Leg Curl|flexion des jambes allongé|isc||L|2.5|1|lcl|lc
+Standing Leg Curl|flexion des jambes debout|isc||L|2.5|2|lcd|
+Inverse Leg Curl|nordic curl guidé|isc||G|2.5|0|nor|
+Deadlift Dual|soulevé de terre guidé|isc|fes,dos,lom|G|5|0|sdt|poignées tournantes;double poignée
+Booty Booster|poussée de hanches|fes|isc|G|5|0|hip|ht
+Gluteus Kick|poussée fessiers|fes|isc|L|2.5|2|kbm|
+Abduction 3D|abducteurs|fes||L|2.5|0|abm|abd
+Standing Multi-Joint|poussée de jambe debout|fes|isc,qua|G|2.5|2|kbm|
+Standing Calf Raise 55|mollets debout incliné|mol||L|5|0|mdm|cal
+Seated Calf Raise|mollets assis|mol||L|2.5|0|mas|cal
+Donkey Calf|mollets âne|mol||L|5|0|mda|
+Tibia Dorsi Flexion|tibias|mol||L|2.5|0|tim|

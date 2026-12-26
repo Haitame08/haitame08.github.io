@@ -1,0 +1,64 @@
+dim|Chest Incline.jpg|m
+dcm|Chest Incline.jpg|m|Version inclinée de la même presse. À plat, les poignées sont à hauteur de poitrine.
+dcb|Bench press.webp|m
+dib|Incline bench for bench pressing.jpg|m
+ddb|Decline bench press.webp|m
+dch,ddh|Weight benches.webp|q|Il te faut un banc et deux haltères.
+dih|Two Miles Ahead of the Curve- 86 MXO Airman embraces new fitness standards (9782536).jpg|e
+dcs,dis,des,rsm,sqs,sds,his,mds,rms,shs,fsm,sds2|Smith machine.webp|m
+ecp|Chest flies with cable machine - cable crossover flies.jpg|e
+ecm|Pec deck Fly.jpg|m
+oim|Fly machine.webp|m|La même machine sert aux pectoraux et à l’arrière d’épaule. Ici tu t’assois face au dossier.
+ech|DumbbellFlye.JPG|e
+pov|Weight benches.webp|q|Il te faut un banc et un haltère.
+dpc|USMC-100618-M-1726B-009.jpg|e
+pom|Girl doing push-ups on a rock.jpg|e
+dem|ShoulderPressMachineExercise.JPG|m
+deh,arn|Strong woman performs shoulder press exercise in fitness gym during afternoon workout session.jpg|e
+deb|Attractive sporty woman doing overhead press in gym with barbell.jpg|e
+efh|Girl exercising with front dumbbell raises.jpg|e
+elh|Fitness model shoulder exercise weight training (32004749753).jpg|e
+elm|Bicep Machine.jpg|m
+rmt|CableMachineUprightRow.JPG|e
+rap|Back Machine.jpg|m
+rps,rad|Multifunctional cable and row machines in a gym.jpg|m
+rtb,rla|Landmine Bent-Over Rows.jpg|e
+rin|Inverted row.jpg|e
+tiv,tiu,tis,pop|Back Pull down.jpg|m
+tvm|Back Pull Down.jpg|m
+tra|Pull-ups exercise from back.jpg|e
+cpm,cas|Bicep curl machine.jpg|m
+cph,cpe|PreacherBenchBicepsCurl.JPG|e
+cha|Girl doing double dumbbell bicep curl.jpg|e
+eoh|Girl double dumbbell tricep extension.jpg|e
+epb,eco|CableMachinePushdown.JPG|e
+hfr|DumbbellTricepsExtension.JPG|e
+crm,cma2|JTF Pumping Iron DVIDS204608.jpg|m
+crd|Decline situp bench.webp|m
+rou|Ab roller.webp|m
+rel,rge|Captains chair.jpg|m|Chaise romaine : dos contre le coussin, avant-bras sur les appuis.
+gai|Plank.jpg|e
+wdc,pal|Personal Training at a Gym - Cable Crossover.JPG|e
+hsq|HackSquatMachineExercise.JPG|m
+psq|Power Squat.jpg|m
+pre,mpr|Leg press machine.jpg|m
+prh|Attractive woman exercising legs in the gym.jpg|m
+sqb|Woman doing squat workout in gym with barbell, back view.jpg|e
+sqf,gdm|Power Rack.JPG|q|Cage à squat.
+sis|Sissy squat machine.jpg|m
+lex|Leg Extension.jpg|m
+lcl|LyingLegCurlMachineExercise.JPG|m
+sdt|Fit young man doing deadlift exercise in gym.jpg|e
+hyp|Hyper bench.jpg|m
+abm|Hip abductor machine.jpg|m|Coussins contre l’extérieur des cuisses, tu ouvres.
+adm|Hip abductor machine.jpg|m|Souvent la même machine que les abducteurs : coussins à l’intérieur des cuisses, tu serres.
+abp,adp,kbp|Female training on weight-lifting machine.jpg|e
+mas|Seated calf machine.jpg|m
+mhl|DumbbellStandingCalfRaise.JPG|e
+ghr|Glute ham raise.jpg|m
+fen|Dumbbell lunges.jpg|e
+sqg|Kettlebell truebalance romeike.jpg|q|Tu peux aussi le faire avec un haltère.
+dps,ecb,elf,elp,elv,oip,fap,shp,cph2,ecr,eyp,rxp,rnp,tcr,pvp,rkp,rpd,cob,ekp,ccp,cpp,cal2,eap,cbp,cpo,cmc,eot,crp,ptp,lcp,sqp,lep,fhp,sdp,htp|Functional Trainer Exercise Machine at Gym.jpg|q|Poste à poulies réglables en hauteur.
+rha,rhb,oih,shh,cih,cco,cma,kbt,wcu,wex,fla,eli,fbu,stu,sdh,sqm|A close-up view of a set of heavy dumbbells.jpg|q|Matériel : haltères.
+dse|Bench press.webp|q|Banc de développé couché.
+rmb,rba,shb,cba,cez,cin,bfr,sdr,hib,rse,efd,sla,dla|Weight plates in gym 20180112.jpg|q|Matériel : barre et disques.
