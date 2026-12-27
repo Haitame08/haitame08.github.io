@@ -2,9 +2,9 @@
 /* 4TRACE : l'interface. Tout reste sur le téléphone, sauf le mail qui part à la fin de l'appel. */
 const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem('4trace-'+k))??d}catch{return d}},garder=(k,v)=>{try{localStorage.setItem('4trace-'+k,JSON.stringify(v))}catch{}};
-const TYPES={client:'Client',fournisseur:'Fournisseur',autre:'Autre'},MODES={lien:'Par lien',hp:'Haut-parleur'};
+const TYPES={client:'Client',fournisseur:'Fournisseur',autre:'Autre'},MODES={tel:'Au téléphone',lien:'Par lien',hp:'Haut-parleur'};
 const TEST=new URLSearchParams(location.hash.slice(1)),INVITE=/^[0-9a-f]{32}$/.test(TEST.get('r')||'');
-let VUE='enr',MODE=lire('mode','lien'),FILTRE='tous',CHERCHE='',SON=null,C=null; // C : l'appel en cours
+let VUE='enr',MODE=lire('mode2','tel'),LIGNE=lire('ligne',''),FILTRE='tous',CHERCHE='',SON=null,C=null; // C : l'appel en cours
 let MOI={nom:'',mail:'',...lire('moi',{})},BR=lire('branchement',null),SAISIE={qui:'',type:'client',objet:'',...lire('saisie',{})},APPELS=lire('liste',[]);
 const garderAppels=()=>garder('liste',APPELS),appel=id=>APPELS.find(a=>a.id===id);
 
@@ -13,7 +13,10 @@ const duree=s=>s<60?s+' s':s<3600?`${Math.floor(s/60)} min ${String(s%60).padSta
 const chrono=s=>(s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const heure=d=>new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const jour=d=>{const a=new Date(d),b=new Date,n=Math.round((new Date(b.toDateString())-new Date(a.toDateString()))/864e5);return n===0?'Aujourd’hui':n===1?'Hier':a.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',...(a.getFullYear()!==b.getFullYear()?{year:'numeric'}:{})}).replace(/^./,c=>c.toUpperCase())};
-const MAILS={cours:'Enregistrement interrompu',manuel:'À envoyer',attente:'Mail en cours',envoye:'Mail envoyé',echec:'Mail non envoyé'};
+const joli=n=>/^\+33\d{9}$/.test(n)?'0'+n.slice(3).replace(/(\d)(\d\d)(\d\d)(\d\d)(\d\d)/,'$1 $2 $3 $4 $5'):n;
+// « 09 50 12 34 56 » devient « +33950123456 », ou "" si ce n'est pas un numéro
+function numero(v){let n=String(v).replace(/\(0\)/g,'').replace(/[^\d+]/g,'');if(/^0[1-9]\d{8}$/.test(n))n='+33'+n.slice(1);if(n.startsWith('00'))n='+'+n.slice(2);return /^\+33[1-79]\d{8}$/.test(n)||/^\+(?!33)[1-9]\d{7,14}$/.test(n)?n:''}
+const MAILS={ligne:'Mail envoyé par ta box',cours:'Enregistrement interrompu',manuel:'À envoyer',attente:'Mail en cours',envoye:'Mail envoyé',echec:'Mail non envoyé'};
 let tt;function dire(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3600)}
 const sujet=a=>[TYPES[a.type],a.qui||'Interlocuteur non précisé',new Date(a.debut).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),a.objet].filter(Boolean).join(' · ');
 const texte=a=>[['Avec',a.qui||'Interlocuteur non précisé'],['Type',TYPES[a.type]],['Date',new Date(a.debut).toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'})],['Durée',duree(a.duree)],['Objet',a.objet],['Notes',a.note],['Accord',a.mode==='lien'?`donné sur la page d’invitation à ${heure(a.accord||a.debut)}`:'donné à l’oral avant l’enregistrement']].filter(l=>l[1]).map(l=>l.join(' : ')).join('\n')+'\n\nL’enregistrement est joint à ce mail.';
@@ -21,25 +24,35 @@ const fichier=(a,t)=>new Date(a.debut).toLocaleString('sv-SE').slice(0,16).repla
 
 /* Écrans */
 const seg=(nom,vals,v,k='')=>`<div class="seg ${k}" role="group">${Object.entries(vals).map(([k,t])=>`<button type="button" data-a="${nom}" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
-const ETAPES={lien:['Touche <b>Créer l’appel</b> et envoie le lien par WhatsApp, SMS ou mail.','La personne ouvre le lien et accepte l’enregistrement. Elle n’a rien à installer.','Tu décroches, vous parlez. Quand tu raccroches, l’enregistrement est prêt.'],
+const ETAPES={tel:['Pendant l’appel, dis à la personne que tu enregistres et demande si elle est d’accord.','Ouvre 4TRACE et touche <b>Enregistrer cet appel</b>. L’autre appel passe en attente.','Attends le bip du répondeur, puis touche <b>Fusionner</b> (ou <b>Conférence</b>) sur l’écran d’appel.','Raccroche normalement. Le mail arrive tout seul.'],
+ lien:['Touche <b>Créer l’appel</b> et envoie le lien par WhatsApp, SMS ou mail.','La personne ouvre le lien et accepte l’enregistrement. Elle n’a rien à installer.','Tu décroches, vous parlez. Quand tu raccroches, l’enregistrement est prêt.'],
  hp:['Ouvre 4TRACE sur <b>un autre appareil</b> que celui qui téléphone : ordinateur, tablette ou second téléphone.','Mets ton appel en haut-parleur et pose les deux appareils côte à côte.','Demande à la personne si elle accepte d’être enregistrée, puis démarre.']};
-const NOTE={lien:'Garde 4TRACE à l’écran pendant tout l’appel : l’iPhone coupe le micro si tu changes d’appli ou si tu verrouilles.',hp:'Marche avec tous les appels : téléphone, WhatsApp, FaceTime. Pas sur le même iPhone, car iOS coupe le micro des autres applis pendant un appel.'};
+const NOTE={tel:'Une Freebox enregistre 10 minutes à la fois. Pour un appel plus long, touche à nouveau le bouton et fusionne encore. WhatsApp et FaceTime ne peuvent pas être fusionnés.',lien:'Garde 4TRACE à l’écran pendant tout l’appel : l’iPhone coupe le micro si tu changes d’appli ou si tu verrouilles.',hp:'Marche avec tous les appels : téléphone, WhatsApp, FaceTime. Pas sur le même iPhone, car iOS coupe le micro des autres applis pendant un appel.'};
 function vueEnr(){const noms=[...new Set(APPELS.map(a=>a.qui).filter(Boolean))].slice(0,30);return`<h1>Enregistrer un appel</h1>
-${seg('mode',MODES,MODE,'deux')}
+${seg('mode',MODES,MODE)}
+${MODE!=='tel'?'':LIGNE?`<a class="btn gros" id="ligne" href="tel:${h(LIGNE)}">Enregistrer cet appel</a>`:`<div class="essai st"><p><b>Il manque ta ligne d’enregistrement.</b> C’est le téléphone fixe de ta Freebox : son répondeur enregistre et envoie le mail. À régler une fois.</p><button data-a="vue" data-v="regl">Régler ma ligne</button></div>`}
 <div class="st"><label class="f">Avec qui ?<input id="qui" list="noms" value="${h(SAISIE.qui)}" maxlength="80" autocomplete="off" placeholder="Nom ou société"></label><datalist id="noms">${noms.map(n=>`<option value="${h(n)}">`).join('')}</datalist>
 ${seg('type',TYPES,SAISIE.type)}
 <label class="f">Objet (facultatif)<input id="objet" value="${h(SAISIE.objet)}" maxlength="120" autocomplete="off" placeholder="Devis, commande, litige…"></label></div>
-${MODE==='lien'?'<button class="gros" data-a="creer">Créer l’appel</button>':'<button class="gros" data-a="ecouterhp">La personne est d’accord, démarrer</button>'}
+${MODE==='tel'?'':MODE==='lien'?'<button class="gros" data-a="creer">Créer l’appel</button>':'<button class="gros" data-a="ecouterhp">La personne est d’accord, démarrer</button>'}
 <div class="st"><h2>Comment ça marche</h2><ol>${ETAPES[MODE].map(t=>`<li><span>${t}</span></li>`).join('')}</ol><p class="s k">${NOTE[MODE]}</p></div>
-${BR?'':`<div class="essai st"><p>À la fin, tu envoies l’enregistrement en un geste. Pour qu’il parte <b>tout seul</b> par mail, règle l’envoi automatique une fois.</p><button class="alt" data-a="vue" data-v="regl">Régler l’envoi automatique</button></div>`}`}
+${BR||MODE==='tel'?'':`<div class="essai st"><p>À la fin, tu envoies l’enregistrement en un geste. Pour qu’il parte <b>tout seul</b> par mail, règle l’envoi automatique une fois.</p><button class="alt" data-a="vue" data-v="regl">Régler l’envoi automatique</button></div>`}`}
 function vueAppels(){const q=CHERCHE.toLowerCase(),l=APPELS.filter(a=>(FILTRE==='tous'||a.type===FILTRE)&&(!q||[a.qui,a.objet,a.note].join(' ').toLowerCase().includes(q)));let g='',out='';
  for(const a of l){const j=jour(a.debut);if(j!==g){out+=(g?'</div></section>':'')+`<section class="st"><h2>${j}</h2><div class="liste">`;g=j}
-  out+=`<button class="ap" data-a="ouvrir" data-v="${h(a.id)}"><b>${h(a.qui||'Sans nom')}</b><span class="d">${heure(a.debut)}</span><span class="s k">${TYPES[a.type]}${a.objet?' · '+h(a.objet):''}</span><span class="d k ${/echec|cours/.test(a.mail)?'ko':'s'}">${a.mail==='envoye'?duree(a.duree):MAILS[a.mail]}</span></button>`}
+  out+=`<button class="ap" data-a="ouvrir" data-v="${h(a.id)}"><b>${h(a.qui||'Sans nom')}</b><span class="d">${heure(a.debut)}</span><span class="s k">${TYPES[a.type]}${a.objet?' · '+h(a.objet):''}</span><span class="d k ${/echec|cours/.test(a.mail)?'ko':'s'}">${a.mode==='tel'?'Par la ligne':a.mail==='envoye'?duree(a.duree):MAILS[a.mail]}</span></button>`}
  if(g)out+='</div></section>';
  return`<h1>Appels</h1>${APPELS.length?`<input id="cherche" type="search" value="${h(CHERCHE)}" placeholder="Nom, objet, note" aria-label="Chercher un appel">
 ${seg('filtre',{tous:'Tous',client:'Clients',fournisseur:'Fourniss.',autre:'Autres'},FILTRE,'q')}`:''}
 <div id="res" class="st">${out||`<p class="s">${APPELS.length?'Aucun appel ne correspond.':'Aucun appel enregistré pour l’instant.'}</p>`}</div>`}
 function vueRegl(){return`<h1>Réglages</h1>
+<section class="st"><h2>Ligne d’enregistrement</h2><p>Pour les appels sur ton numéro. Gratuit avec une Freebox, avec ton forfait mobile habituel.</p><ol>
+<li><span>Dans ton <a href="https://subscribe.free.fr/login/" target="_blank" rel="noopener">espace abonné Free</a>, ouvre <b>Téléphonie</b>, puis la <b>messagerie vocale</b>, et active-la avec le délai le plus court.</span></li>
+<li><span>Dans les notifications, mets ton adresse mail et choisis de recevoir le message <b>en fichier joint</b>.</span></li>
+<li><span>Enregistre une annonce d’accueil courte : « Cet appel est enregistré. »</span></li>
+<li><span>Entre ici le numéro fixe de la Freebox.</span></li></ol>
+<label class="f">Numéro de la ligne<input id="r-ligne" type="tel" inputmode="tel" autocomplete="off" maxlength="25" value="${h(joli(LIGNE))}" placeholder="09 50 12 34 56"></label>
+<div class="row"><button data-a="gligne">Enregistrer</button>${LIGNE?'<button class="alt" data-a="contact">L’ajouter à mes contacts</button>':''}</div>
+<p class="s k">Pas de Freebox ? Une carte SIM Free Mobile envoie aussi ses messages vocaux par mail. Avec une autre box, les messages sont plus courts : souvent 2 ou 3 minutes.</p></section>
 <section class="st"><h2>Toi</h2><label class="f">Ton nom, affiché sur l’invitation<input id="r-nom" autocomplete="name" maxlength="60" value="${h(MOI.nom)}"></label>
 ${BR?`<dl><dt>Mails vers</dt><dd>${h(BR.mail)}</dd></dl>`:`<label class="f">Mail qui reçoit les enregistrements<input id="r-mail" type="email" autocomplete="email" maxlength="200" value="${h(MOI.mail)}" placeholder="toi@exemple.fr"></label>`}</section>
 <section class="st"><h2>Envoi automatique</h2>${BR?`<p>Branché. Chaque enregistrement part tout seul à la fin de l’appel.</p><div class="row"><button data-a="essai">M’envoyer un mail d’essai</button><button class="alt" data-a="codebr">Copier le code pour un autre appareil</button><button class="lk" data-a="debrancher">Débrancher</button></div>`
@@ -82,10 +95,12 @@ async function terminer(info){const c=C;if(!c||c.stop)return;c.stop=1;clearInter
  c.a.mail=BR?'attente':'manuel';garderAppels();SAISIE={qui:'',type:SAISIE.type,objet:''};garder('saisie',SAISIE);VUE='appels';rendre();fiche(c.a.id);if(info)dire(info);if(BR)await envoyer(c.a.id)}
 
 const ACT={
- vue(b){VUE=b.dataset.v;rendre();scrollTo(0,0)},mode(b){MODE=b.dataset.v;garder('mode',MODE);rendre()},
+ vue(b){VUE=b.dataset.v;rendre();scrollTo(0,0)},mode(b){MODE=b.dataset.v;garder('mode2',MODE);rendre()},
  type(b){SAISIE.type=b.dataset.v;garder('saisie',SAISIE);choisir(b)},ftype(b){$('#dlg').dataset.type=b.dataset.v;choisir(b)},
  filtre(b){FILTRE=b.dataset.v;rendre()},ouvrir(b){fiche(b.dataset.v)},fermer(){$('#dlg').close()},
 
+ gligne(){const n=numero($('#r-ligne').value);if(!n)throw Error('Ce numéro n’est pas valide.');LIGNE=n;garder('ligne',n);VUE='enr';MODE='tel';garder('mode2',MODE);rendre();scrollTo(0,0);dire('Ligne enregistrée')},
+ async contact(){const f=new File([`BEGIN:VCARD\r\nVERSION:3.0\r\nN:4TRACE;;;;\r\nFN:4TRACE\r\nTEL;TYPE=VOICE:${LIGNE}\r\nEND:VCARD\r\n`],'4TRACE.vcf',{type:'text/vcard'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw Error('Partage impossible.')}else{await navigator.clipboard.writeText(joli(LIGNE));dire('Numéro copié')}},
  async creer(){const ctx=contexte();couper(await micro()); // demande l'autorisation tout de suite, pas quand la personne attend
   const id=hasard(16);C={mode:'lien',etat:'attente',qui:SAISIE.qui.trim(),ctx,lien:location.origin+location.pathname+'#r='+id+(MOI.nom?'&de='+encodeURIComponent(MOI.nom):'')};rendre();garderAllume();
   C.ligne=new Ligne('4trace-'+id,{ouvert(){if(C&&!C.ouvert){C.ouvert=1;if(C.etat==='attente')rendre()}},erreur(){terminer('Ce navigateur ne permet pas les appels par lien.')},
@@ -127,10 +142,10 @@ const choisir=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribu
 
 /* Fiche et envoi */
 function fiche(id){const a=appel(id);if(!a)return;const d=$('#dlg');d.dataset.id=id;d.dataset.type=a.type;
- d.innerHTML=`<div class="st"><div><h2 tabindex="-1" autofocus>${h(a.qui||'Sans nom')}</h2><p class="s">${jour(a.debut)} à ${heure(a.debut)}, ${duree(a.duree)}</p></div><div id="son"><button class="alt" data-a="jouer">Écouter</button></div>
+ d.innerHTML=`<div class="st"><div><h2 tabindex="-1" autofocus>${h(a.qui||'Sans nom')}</h2><p class="s">${jour(a.debut)} à ${heure(a.debut)}, ${a.mode==='tel'?'par la ligne':duree(a.duree)}</p></div>${a.mode==='tel'?'<p class="s k">Le son est dans le mail envoyé par ta box.</p>':`<div id="son"><button class="alt" data-a="jouer">Écouter</button></div>
 <p class="${a.mail==='echec'?'ko':'s'} k" id="etat">${MAILS[a.mail]}${a.erreur?' : '+h(a.erreur):'.'}</p>
 <div class="row"><button data-a="mail">${BR?(a.mail==='envoye'?'Renvoyer le mail':'Envoyer le mail'):'Envoyer l’enregistrement'}</button>${BR?'<button class="alt" data-a="partagerson">Partager le son</button>':''}</div>
-<label class="f">Avec qui ?<input id="f-qui" value="${h(a.qui)}" maxlength="80" autocomplete="off"></label>${seg('ftype',TYPES,a.type)}
+`}<label class="f">Avec qui ?<input id="f-qui" value="${h(a.qui)}" maxlength="80" autocomplete="off"></label>${seg('ftype',TYPES,a.type)}
 <label class="f">Objet<input id="f-objet" value="${h(a.objet)}" maxlength="120" autocomplete="off"></label>
 <label class="f">Notes<textarea id="f-note" maxlength="2000">${h(a.note)}</textarea></label>
 <div class="row"><button class="alt" data-a="garder">Enregistrer la fiche</button><button class="no" data-a="suppr">Supprimer</button><button class="lk" data-a="fermer">Fermer</button></div></div>`;if(!d.open)d.showModal()}
@@ -151,7 +166,10 @@ async function rattraper(){if(C||INVITE)return;for(const id of await Sons.inache
  if(BR&&navigator.onLine)for(const a of APPELS.filter(a=>/attente|echec/.test(a.mail)&&!/trop long|plus sur/.test(a.erreur||'')))await envoyer(a.id)}
 const libererSon=()=>{if(SON)URL.revokeObjectURL(SON);SON=null};
 
-addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;try{await ACT[b.dataset.a](b)}catch(x){b.disabled=false;dire(x.message||'Une erreur est survenue.')}});
+addEventListener('click',async e=>{
+ if(e.target.closest('#ligne')){ // le lien ouvre l'appel ; on garde une trace pour y ajouter un nom ou des notes
+  APPELS.unshift({id:hasard(8),debut:new Date().toISOString(),duree:0,qui:SAISIE.qui.trim(),type:SAISIE.type,objet:SAISIE.objet.trim(),note:'',mode:'tel',mail:'ligne'});garderAppels();SAISIE={qui:'',type:SAISIE.type,objet:''};garder('saisie',SAISIE);setTimeout(()=>{if(!C)rendre()},1500);return}
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;try{await ACT[b.dataset.a](b)}catch(x){b.disabled=false;dire(x.message||'Une erreur est survenue.')}});
 addEventListener('input',e=>{const t=e.target;if(t.id==='qui'||t.id==='objet'){SAISIE[t.id]=t.value;garder('saisie',SAISIE)}if(t.id==='r-nom'||t.id==='r-mail'){MOI[t.id.slice(2)]=t.value.trim();garder('moi',MOI)}if(t.id==='cherche'){CHERCHE=t.value;const d=document.createElement('div');d.innerHTML=vueAppels();$('#res').replaceWith(d.querySelector('#res'))}});
 $('#dlg').addEventListener('close',libererSon);$('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(C?.enr||C?.t0||C?.etat==='attente')garderAllume();C?.enr?.reveiller();if(C?.t0)$('#voix').play().catch(()=>{})});
