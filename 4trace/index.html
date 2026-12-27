@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://script.google.com https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>4TRACE</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Tes appels enregistrés, envoyés par mail.">
+<meta name="description" content="Un appel par lien, enregistré avec ton accord.">
+<meta property="og:title" content="Rejoindre l’appel"><meta property="og:description" content="Appel par lien 4TRACE, enregistré avec ton accord."><meta property="og:type" content="website"><meta property="og:image" content="https://haitame08.github.io/4trace/icone-512.png">
 <meta name="theme-color" content="#f3f6f2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e1714" media="(prefers-color-scheme: dark)">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="4TRACE">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
 <link rel="stylesheet" href="style.css"></head>
 <body><div id="app"><noscript><p>4TRACE a besoin de JavaScript pour fonctionner.</p></noscript></div>
-<nav id="nav" aria-label="Sections"></nav><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
-<script src="app.js"></script></body></html>
+<nav id="nav" aria-label="Sections"></nav><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><audio id="voix" autoplay playsinline></audio>
+<script src="peerjs.min.js"></script><script src="son.js"></script><script src="appel.js"></script><script src="app.js"></script></body></html>

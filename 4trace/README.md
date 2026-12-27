@@ -1,23 +1,14 @@
 # 4TRACE
 
-Enregistre un appel téléphonique et envoie le son par mail, à mettre sur l'écran d'accueil de l'iPhone.
+Enregistre un appel et l'envoie par mail. Gratuit, sans serveur ni abonnement. À mettre sur l'écran d'accueil de l'iPhone.
 
-iOS ne donne le son des appels à aucune application. 4TRACE passe donc par une ligne téléphonique (Twilio).
+- **Par lien** : on envoie un lien, la personne accepte l'enregistrement dans son navigateur, et l'appel passe par internet, chiffré, de téléphone à téléphone.
+- **Haut-parleur** : pour un appel téléphonique, WhatsApp ou FaceTime, 4TRACE enregistre depuis un deuxième appareil posé à côté.
 
-- **J'appelle** : la ligne appelle la personne, puis son correspondant, annonce l'enregistrement et relie les deux.
-- **On m'appelle** : pendant l'appel, on appelle la ligne et on fusionne. L'opérateur doit le permettre.
+iOS ne donne le son des appels à aucune application : il n'y a pas d'enregistrement automatique des appels normaux sur le même iPhone.
 
-Le mail part dès qu'on raccroche. WhatsApp et FaceTime ne passent pas par la ligne.
-
-- `index.html`, `app.js`, `style.css`, `sw.js` : l'application (GitHub Pages). Changer `V` dans `sw.js` à chaque mise en ligne.
-- `serveur/` : la ligne et les mails (Cloudflare Workers, dossier racine `4trace/serveur`, republié à chaque mise à jour du dépôt). Aucun secret dans ce dépôt.
-
-## Réglages
-
-Secrets à poser dans Cloudflare : `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `RESEND_API_KEY`, `CLE_APPLI` (16 caractères ou plus). Facultatifs : `MAIL_DE`, `ORIGINE_APPLI`.
-
-Dans l'application, une seule fois : l'adresse du serveur et `CLE_APPLI`, l'adresse mail, le numéro de téléphone et le nom annoncé. Le numéro Twilio est trouvé et branché tout seul.
-
-Le compte Twilio doit être payant (l'essai gratuit ne permet pas d'enregistrer) et autorisé à appeler la France.
-
-Polices : Gabarito et Nunito Sans, licence SIL OFL 1.1.
+- `app.js` : l'interface. `appel.js` : la liaison. `son.js` : l'enregistrement, la sauvegarde sur le téléphone et le mail.
+- `sw.js` : fonctionnement hors réseau. Changer `V` à chaque mise en ligne.
+- Mails : un script Google Apps Script posé dans le compte de la personne, à copier depuis les réglages. Sans lui, l'enregistrement s'envoie avec le menu de partage.
+- Mise en relation et relais : serveurs publics de [PeerJS](https://github.com/peers/peerjs), licence MIT.
+- Polices : Gabarito et Nunito Sans, licence SIL OFL 1.1.
