@@ -1,5 +1,5 @@
 'use strict';
-const VER='27/12/2026 a';
+const VER='27/12/2026 b';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(n*864e5));
 const long=n=>fmt(n,{weekday:'long',day:'numeric',month:'long'}),short=n=>fmt(n,{day:'numeric',month:'short'}),full=n=>fmt(n,{day:'numeric',month:'long',year:'numeric'}),cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -162,7 +162,7 @@ function vMoi(){const p=P(),S=M.S,b=(t,x)=>`<section class="bl z2"><h3>${t}</h3>
   ${b('Rappel quotidien',`<p class="s">${ST.nt?.ag?`${RY[ST.nt.f]}, à ${hm(ST.nt.h)}. Pour changer, supprime d’abord l’ancien dans ton agenda.`:'L’agenda du téléphone te demande comment s’est passée ta journée.'}</p><div class="row">${BT('ntreg',ST.nt?.ag?'Changer':'Choisir mon heure')}${BT('rappel',S.t==='pil'?'Rappel de pilule':'Autre rappel','alt')}${cy()?BT('ics','Prochaines règles','alt'):''}</div>`)}
   ${b('Code et Face ID',LK&&!REAL?`<div class="row">${BT('lkchg','Changer le code','alt')}${window.PublicKeyCredential?LK.c?BT('lknof','Retirer Face ID','lk'):BT('lkface','Ajouter Face ID'):''}</div>`:'<p class="s">Pas de code pendant l’exemple.</p>')}
   ${b('Sauvegarde',`<p class="s">Tes notes sont seulement sur ce téléphone : pense à les sauvegarder.</p><div class="row">${BT('bk','Sauvegarder')}${BT('imp','Restaurer','alt')}<input type="file" id="fimp" accept=".json,application/json" hidden></div>`)}
-  ${b('Application',`<div class="row">${standalone()?'':BT('inst','Installer')}${BT('part','Inviter quelqu’un','alt')}</div><p class="k s">Prévisions estimées. <b>Ni une contraception, ni un diagnostic.</b></p><p class="k s">Version ${VER}. Aucun serveur, aucun compte.</p>${REAL?'':BT('wipe','Tout effacer','lk')}`)}</div></div></div>`}
+  ${b('Application',`<div class="row">${standalone()?'':BT('inst','Installer')}${BT('part','Inviter quelqu’un','alt')}</div><p class="k s">Prévisions estimées. <b>Ni une contraception, ni un diagnostic.</b></p><p class="k s">Version ${VER}. Aucun serveur, aucun compte.</p>${REAL?'':BT('maj','Vérifier les mises à jour','lk')}${REAL?'':BT('wipe','Tout effacer','lk')}`)}</div></div></div>`}
 
 /* ---------- invitation : seule l'empreinte du code est ici, jamais le code ---------- */
 const IVS='fGe2+aFEjpSZ0VTAuSZLRw==',IVH='mIL1dxIjcCJUC78ECnY21qmHJoyE5EU2ZspwCgXethI=',IVN=300000,IVQ={"n": 33, "s": "XcdKyLrF4Q4NO3x+3aoW4Q==", "i": "Mr+lMVcmEf93DhEL", "d": "y5T+F9Tcs+ktvBHYKyCjj7B1WCEBB37nu+xEVXTPZl/h1MIPR33tNJvgKNjvkmUx2Olw1X3Y4jaj7U6gCt4CV1vlp37Gt8SN6p8lCRYv53lfWe0aHJfCZUByvZsJCLKpnJpbF4BZPEx3ZRedA+T744hgGCYQ5i0oe+8voKyoLA0YdeRtzqX0r/h2tAhtVK4HVTHwJ0yfy8Dz"};
@@ -258,18 +258,18 @@ async function chiffreTouche(c){if(LV.length>=6)return;LV+=c;LE='';dessinPave();
     if(!LS.a){if(facile(v)){LV='';LE='Trop facile à deviner. Choisis-en un autre.';return dessinPave()}LS.a=v;LV='';LE='';return dessinPave()}if(LS.a!==v){LS=LS.sec?{sec:1}:{};LV='';LE='Les deux codes sont différents. Recommence.';return dessinPave()}
     const s=RND(16),n=300000;LK={...(LK||{}),s:B6(s),n,h:await pbk(v,s,n),f:0,u:0};lks();const sec=LS.sec;LS=null;LV='';ferme();render();if(!sec)say('Code changé.');if(!LK.c&&window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false))demande('Ajouter Face ID ou l’empreinte ?','Pour ouvrir plus vite. Le code reste toujours possible.','Ajouter','lkface','')}}
 function dessinPave(){if(LOCK)return render(1);if(LS?.sec)return render(1);if(LS)ouvre(`<div class="lock">${pave(LS.chk?'Ton code actuel':LS.a?'Confirme ton code':'Choisis un code à 6 chiffres')}${BT('dx','Annuler','lk')}</div>`)}
-function ouvrir(){LOCK=false;LS=null;LV='';LE='';LK.f=0;LK.u=0;lks();calc();render()}
-async function face(){try{const ch=RND(32),r=await navigator.credentials.get({publicKey:{challenge:ch,rpId:location.hostname,allowCredentials:[{type:'public-key',id:U6(LK.c),transports:['internal']}],userVerification:'required',timeout:6e4}}),a=new Uint8Array(r.response.authenticatorData),c=JSON.parse(new TextDecoder().decode(r.response.clientDataJSON));
-  if((a[32]&5)===5&&c.type==='webauthn.get'&&c.origin===location.origin&&c.challenge===B6(ch).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')&&B6(r.rawId)===LK.c)ouvrir()}catch{}}
+function ouvrir(){LOCK=false;LS=null;LV='';LE='';LK.f=0;LK.u=0;lks();calc();render();annonce()}
+let FACE=0;async function face(){FACE=1;try{const ch=RND(32),r=await navigator.credentials.get({publicKey:{challenge:ch,rpId:location.hostname,allowCredentials:[{type:'public-key',id:U6(LK.c),transports:['internal']}],userVerification:'required',timeout:6e4}}),a=new Uint8Array(r.response.authenticatorData),c=JSON.parse(new TextDecoder().decode(r.response.clientDataJSON));
+  if((a[32]&5)===5&&c.type==='webauthn.get'&&c.origin===location.origin&&c.challenge===B6(ch).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')&&B6(r.rawId)===LK.c)ouvrir()}catch{}FACE=0}
 async function faceAdd(){try{const r=await navigator.credentials.create({publicKey:{challenge:RND(32),rp:{name:'4PHASES',id:location.hostname},user:{id:RND(16),name:'4PHASES',displayName:'4PHASES'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:6e4}});LK.c=B6(r.rawId);lks();ferme();render(1);say('Face ID ou empreinte ajouté.')}catch{ferme();say('Non ajouté. Le code suffit pour ouvrir.')}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){HID=Date.now();if(LK)document.body.classList.add('cache');return}document.body.classList.remove('cache');if(LK&&!LOCK&&!REAL&&Date.now()-HID>6e4){LOCK=true;LV=LE='';ferme();render();return}if(tod()!==T&&!LOCK&&ST){V.sel=V.not=V.cal=null;calc();render(1)}REG?.update().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){HID=Date.now();if(LK)document.body.classList.add('cache');return}document.body.classList.remove('cache');chercher();if(LK&&!LOCK&&!REAL&&Date.now()-HID>6e4){LOCK=true;LV=LE='';ferme();render();return}if(tod()!==T&&!LOCK&&ST){V.sel=V.not=V.cal=null;calc();render(1)}});
 
 /* ---------- actions ---------- */
 let IMP=null;const tab=k=>{V.t=k;V.scr=null;if(k==='not')V.not=V.not2??T;V.not2=null;V.ed=null;render()};
 async function importe(t){let j;try{j=JSON.parse(t)}catch{return say('Ce fichier n’est pas une sauvegarde 4PHASES.')}if(j?.app!=='4PHASES')return say('Ce fichier n’est pas une sauvegarde 4PHASES.');if(j.enc){IMP=j;return champ('Mot de passe de la sauvegarde','','Mot de passe','unenc','Ouvrir','type="password" autocomplete="off" required')}
   const x=propre(j.data||{}),n=x.ord.length;if(!n)return say('Cette sauvegarde est vide.');IMP=x;const fin=`${pl(n,'profil')} : ${x.ord.map(i=>esc(x.pr[i].nom)).join(', ')}.`;if(!ST.ord.length||REAL)return impOk();demande('Restaurer cette sauvegarde ?',fin+' Les profils identiques seront remplacés, les autres ajoutés.','Restaurer','impok','')}
 function impOk(){if(REAL){ST=REAL;REAL=null}for(const i of IMP.ord){ST.pr[i]=IMP.pr[i];if(!ST.ord.includes(i))ST.ord.push(i)}ST.cur=IMP.cur;if(IMP.inv&&!ST.inv)ST.inv=IMP.inv;IMP=null;ST.sv++;save();ferme();V.scr=null;V.t='jour';calc();render();say('Sauvegarde restaurée.')}
-const A={rien(){},
+const A={rien(){},maj:async()=>{if(!REG)return say('Mise à jour indisponible ici.');say('Recherche…');try{await REG.update();say(REG.installing||REG.waiting?'Mise à jour trouvée, l’application se recharge.':'Tu as la dernière version.')}catch{say('Pas de réseau. Réessaie plus tard.')}},
  tab:k=>tab(k),seg:k=>go(+k),auj:()=>{V.sel=null;render(1)},horm:k=>{V.off=V.off.includes(k)?V.off.filter(x=>x!==k):[...V.off,k];render(1)},
  not:k=>{V.not2=+k;tab('not')},calj:k=>{V.cal=+k;V.mo=toS(+k).slice(0,7);tab('cal')},nj:k=>{document.activeElement?.blur();V.not=Math.min(T,+k);render(1)},cj:k=>{V.cal=+k;render(1)},
  mo:k=>{const[y,m]=V.mo.split('-').map(Number);V.mo=toS(Date.UTC(y,m-1+ +k,1)/864e5).slice(0,7);V.cal=toS(T).slice(0,7)===V.mo?T:toN(V.mo+'-01');render(1)},
@@ -342,11 +342,18 @@ $('#dlg').addEventListener('cancel',()=>{if(!LS?.sec)LS=null;LV=LE=''});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(M&&!LOCK&&!V.scr&&!V.ed){curve();temp()}},120)});
 
 /* ---------- démarrage, hors réseau, mises à jour ---------- */
-let REG=null;const libre=()=>!DG().open&&!V.scr&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!REAL;
+let REG=null;const libre=()=>!DG().open&&!V.scr&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!REAL&&!V.ed;
+/* Une nouvelle version est cherchée à l'ouverture, à chaque retour dans l'appli, au retour du réseau et toutes les 30 minutes. */
+const chercher=()=>REG?REG.update().catch(()=>{}):null;addEventListener('online',chercher);setInterval(()=>{if(!document.hidden)chercher()},18e5);
+const VUE='4phases-version',PASSE='4phases-maj';
+function annonce(){if(LOCK||REAL||!ST?.ord.length)return;try{const v=localStorage.getItem(VUE);if(v===VER)return;localStorage.setItem(VUE,VER);say('Application mise à jour.')}catch{}}
+/* Appli déjà ouverte avec le code : elle ne le redemande pas après s'être rechargée elle-même. */
+function recharge(){try{if(!LOCK)sessionStorage.setItem(PASSE,Date.now())}catch{}location.reload()}
+function reprise(){try{const t=+sessionStorage.getItem(PASSE);sessionStorage.removeItem(PASSE);if(LOCK&&t&&Date.now()-t<1e4)LOCK=false}catch{}}
 if('serviceWorker'in navigator&&location.protocol!=='file:'){const c0=navigator.serviceWorker.controller,mien=c0&&c0.scriptURL.startsWith(new URL('./',location.href).href);
   // première visite passée par 4THEWIN, voisine sur la même adresse : on lui rend sa page d'accueil en cache
   if(c0&&!mien)fetch(new URL('../',location.href)).catch(()=>{});
-  navigator.serviceWorker.register('sw.js').then(r=>REG=r).catch(()=>{});let fait=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!mien||fait)return;const t=()=>{if(libre()&&!LOCK){fait=1;location.reload()}else setTimeout(t,5000)};t()})}
+  navigator.serviceWorker.register('sw.js').then(r=>REG=r).catch(()=>{});let fait=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!mien||fait)return;fait=1;const t=()=>libre()&&!(LOCK&&(LV||FACE))?recharge():setTimeout(t,1500);t()})}
 function ancre(){const h=location.hash;if(!h)return;history.replaceState(null,'',location.pathname);if(h==='#noter'){V.t='not';V.scr=null;V.not=null}if(!LOCK&&!ST.inv&&/i=/.test(h))inviter(h,1)}
 addEventListener('hashchange',()=>{if(!ST||!location.hash)return;ancre();render()});
-load().then(()=>{V.t=ST.dem||'jour';calc();ancre();render();if(LOCK&&LK.c)setTimeout(face,350)});
+load().then(()=>{reprise();V.t=ST.dem||'jour';calc();ancre();render();annonce();if(LOCK&&LK.c)setTimeout(face,350)});
