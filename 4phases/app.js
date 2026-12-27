@@ -1,5 +1,7 @@
 'use strict';
-const VER='27/12/2026 b';
+const VER='27/12/2026 c';
+/* Nom du compteur GoatCounter (NOM.goatcounter.com). Vide : rien n'est envoyé. Le même nom doit figurer dans la CSP d'index.html. */
+const CPT='';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(n*864e5));
 const long=n=>fmt(n,{weekday:'long',day:'numeric',month:'long'}),short=n=>fmt(n,{day:'numeric',month:'short'}),full=n=>fmt(n,{day:'numeric',month:'long',year:'numeric'}),cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -162,7 +164,7 @@ function vMoi(){const p=P(),S=M.S,b=(t,x)=>`<section class="bl z2"><h3>${t}</h3>
   ${b('Rappel quotidien',`<p class="s">${ST.nt?.ag?`${RY[ST.nt.f]}, à ${hm(ST.nt.h)}. Pour changer, supprime d’abord l’ancien dans ton agenda.`:'L’agenda du téléphone te demande comment s’est passée ta journée.'}</p><div class="row">${BT('ntreg',ST.nt?.ag?'Changer':'Choisir mon heure')}${BT('rappel',S.t==='pil'?'Rappel de pilule':'Autre rappel','alt')}${cy()?BT('ics','Prochaines règles','alt'):''}</div>`)}
   ${b('Code et Face ID',LK&&!REAL?`<div class="row">${BT('lkchg','Changer le code','alt')}${window.PublicKeyCredential?LK.c?BT('lknof','Retirer Face ID','lk'):BT('lkface','Ajouter Face ID'):''}</div>`:'<p class="s">Pas de code pendant l’exemple.</p>')}
   ${b('Sauvegarde',`<p class="s">Tes notes sont seulement sur ce téléphone : pense à les sauvegarder.</p><div class="row">${BT('bk','Sauvegarder')}${BT('imp','Restaurer','alt')}<input type="file" id="fimp" accept=".json,application/json" hidden></div>`)}
-  ${b('Application',`<div class="row">${standalone()?'':BT('inst','Installer')}${BT('part','Inviter quelqu’un','alt')}</div><p class="k s">Prévisions estimées. <b>Ni une contraception, ni un diagnostic.</b></p><p class="k s">Version ${VER}. Aucun serveur, aucun compte.</p>${REAL?'':BT('maj','Vérifier les mises à jour','lk')}${REAL?'':BT('wipe','Tout effacer','lk')}`)}</div></div></div>`}
+  ${b('Application',`<div class="row">${standalone()?'':BT('inst','Installer')}${BT('part','Inviter quelqu’un','alt')}</div><p class="k s">Prévisions estimées. <b>Ni une contraception, ni un diagnostic.</b></p><p class="k s">Version ${VER}. ${CPT?'Aucun compte à créer.</p><label class="chk"><input type="checkbox" id="r-cpt"'+(cptL().non?'':' checked')+'><span>Compter ce téléphone<small class="s k" style="display:block;font-weight:400">Une fois par mois, de façon anonyme : ni prénom, ni note.</small></span></label>':'Aucun serveur, aucun compte.</p>'}${REAL?'':BT('maj','Vérifier les mises à jour','lk')}${REAL?'':BT('wipe','Tout effacer','lk')}`)}</div></div></div>`}
 
 /* ---------- invitation : seule l'empreinte du code est ici, jamais le code ---------- */
 const IVS='fGe2+aFEjpSZ0VTAuSZLRw==',IVH='mIL1dxIjcCJUC78ECnY21qmHJoyE5EU2ZspwCgXethI=',IVN=300000,IVQ={"n": 33, "s": "XcdKyLrF4Q4NO3x+3aoW4Q==", "i": "Mr+lMVcmEf93DhEL", "d": "y5T+F9Tcs+ktvBHYKyCjj7B1WCEBB37nu+xEVXTPZl/h1MIPR33tNJvgKNjvkmUx2Olw1X3Y4jaj7U6gCt4CV1vlp37Gt8SN6p8lCRYv53lfWe0aHJfCZUByvZsJCLKpnJpbF4BZPEx3ZRedA+T744hgGCYQ5i0oe+8voKyoLA0YdeRtzqX0r/h2tAhtVK4HVTHwJ0yfy8Dz"};
@@ -333,7 +335,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fdet
 let tn;const lireT=fin=>{const e=$('#n-temp');if(!e)return;const r=e.value.trim().replace(',','.'),v=+r,ok=r===''||v>=34&&v<=42;$('#terr').textContent=!ok&&fin?'Entre une température entre 34 et 42 °C.':'';if(ok)edit(o=>{r?o.temp=Math.round(v*100)/100:delete o.temp},1)},lireN=()=>{const e=$('#n-note');if(e)edit(o=>{o.note=e.value},1)};
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='jr')go(+e.target.value);if(i==='n-dl')$('#dlv').textContent=+e.target.value?e.target.value+' sur 10':'aucune';if(i==='n-temp'||i==='n-note'){clearTimeout(tn);const d=V.not;tn=setTimeout(()=>{if(d===V.not)i==='n-temp'?lireT():lireN()},600)}if(i==='fq'){V.q=e.target.value;$('#fl').innerHTML=listeF()}});
 document.addEventListener('change',e=>{const t=e.target,i=t.id;if(i==='n-temp'){clearTimeout(tn);lireT(1)}if(i==='n-note'){clearTimeout(tn);lireN()}if(i==='n-dl')edit(o=>{o.dl=+t.value},1);if(i==='nd'&&isDay(t.value))A.nj(toN(t.value));
-  if(i==='fimp'){const f=t.files[0];t.value='';if(f)f.text().then(importe)}if(i==='r-th'){ST.th=t.value;save();render(1)}if(i==='r-L'||i==='r-P'){if(!t.value||!t.checkValidity()){t.value=P().set[i.slice(2)];return say(`Entre ${t.min} et ${t.max} jours.`)}P().set[i.slice(2)]=+t.value;save();calc();say('Enregistré.')}
+  if(i==='fimp'){const f=t.files[0];t.value='';if(f)f.text().then(importe)}if(i==='r-cpt'){const c=cptL();delete c.non;cptE(t.checked?c:{...c,non:1});if(t.checked)compter();return}if(i==='r-th'){ST.th=t.value;save();render(1)}if(i==='r-L'||i==='r-P'){if(!t.value||!t.checkValidity()){t.value=P().set[i.slice(2)];return say(`Entre ${t.min} et ${t.max} jours.`)}P().set[i.slice(2)]=+t.value;save();calc();say('Enregistré.')}
   if(i==='d-fo'){const s=$('#d-sch');s.disabled=t.value!=='pilule';if(s.disabled)s.value='21-7'}});
 document.addEventListener('keydown',e=>{if((LOCK||LS)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&/^\d$/.test(e.key))chiffreTouche(e.key);else if((LOCK||LS)&&e.key==='Backspace')A.pdl()});
 $('#dlg').addEventListener('cancel',()=>{if(!LS?.sec)LS=null;LV=LE=''});
@@ -346,7 +348,12 @@ let REG=null;const libre=()=>!DG().open&&!V.scr&&!/^(INPUT|TEXTAREA|SELECT)$/.te
 /* Une nouvelle version est cherchée à l'ouverture, à chaque retour dans l'appli, au retour du réseau et toutes les 30 minutes. */
 const chercher=()=>REG?REG.update().catch(()=>{}):null;addEventListener('online',chercher);setInterval(()=>{if(!document.hidden)chercher()},18e5);
 const VUE='4phases-version',PASSE='4phases-maj';
-function annonce(){if(LOCK||REAL||!ST?.ord.length)return;try{const v=localStorage.getItem(VUE);if(v===VER)return;localStorage.setItem(VUE,VER);say('Application mise à jour.')}catch{}}
+function annonce(){compter();if(LOCK||REAL||!ST?.ord.length)return;try{const v=localStorage.getItem(VUE);if(v===VER)return;localStorage.setItem(VUE,VER);say('Application mise à jour.')}catch{}}
+/* Compte anonyme : un signal à l'installation, puis un par mois d'utilisation. Jamais de prénom, de situation ni de note. */
+const CK='4phases-compte',cptL=()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch{return{}}},cptE=o=>{try{localStorage.setItem(CK,JSON.stringify(o));return 1}catch{return 0}};
+function compter(){if(!CPT||REAL||!ST?.ord.length||!standalone()||!navigator.onLine)return;const c=cptL();if(c.non)return;const m=toS(T).slice(0,7);
+  const un=(p,t,k,v)=>{if(c[k]===v)return;const i=new Image;i.onload=()=>cptE({...cptL(),[k]:v});i.src=`https://${CPT}.goatcounter.com/count?e=true&p=${encodeURIComponent(p)}&t=${encodeURIComponent(t)}&rnd=${Date.now()}`};
+  un('installations','Téléphones avec 4PHASES','i',1);un('actifs-'+m,'Actifs en '+m,'m',m)}
 /* Appli déjà ouverte avec le code : elle ne le redemande pas après s'être rechargée elle-même. */
 function recharge(){try{if(!LOCK)sessionStorage.setItem(PASSE,Date.now())}catch{}location.reload()}
 function reprise(){try{const t=+sessionStorage.getItem(PASSE);sessionStorage.removeItem(PASSE);if(LOCK&&t&&Date.now()-t<1e4)LOCK=false}catch{}}
