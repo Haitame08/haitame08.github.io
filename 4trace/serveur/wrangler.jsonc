@@ -1,0 +1,11 @@
+{
+  "name": "4trace-ligne",
+  "main": "src/index.mts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "MAGASIN", "class_name": "Magasin" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Magasin"] }]
+}

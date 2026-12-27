@@ -1,6 +1,5 @@
 // Ce que la ligne répond quand on l'appelle et qu'on la fusionne avec un appel reçu.
-import type { Config } from "@netlify/functions";
-import { deTwilio, dire, manquants, reglages, reponse } from "../../lib/commun.mts";
+import { deTwilio, dire, manquants, reglages, reponse } from "./commun.mts";
 
 const attente = '<Pause length="60"/>'.repeat(10) + '<Redirect method="POST">/voix?suite=1</Redirect>';
 
@@ -22,5 +21,3 @@ export default async (req: Request) => {
       attente,
   );
 };
-
-export const config: Config = { path: "/voix", method: "POST" };

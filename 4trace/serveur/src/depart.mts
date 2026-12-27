@@ -1,7 +1,6 @@
 // Appel lancé depuis l'application. La personne décroche, appuie sur une touche, puis son correspondant est appelé.
 // La touche évite qu'un répondeur décroche à sa place et parle au correspondant.
-import type { Config } from "@netlify/functions";
-import { deTwilio, dire, magasin, reglages, reponse } from "../../lib/commun.mts";
+import { deTwilio, dire, magasin, reglages, reponse } from "./commun.mts";
 
 export default async (req: Request) => {
   const p = await deTwilio(req);
@@ -15,7 +14,7 @@ export default async (req: Request) => {
     return reponse(dire(p.DialCallStatus === "busy" ? "La ligne est occupée." : p.DialCallStatus === "no-answer" ? "Pas de réponse." : "L'appel n'a pas abouti."));
   }
 
-  const s = /^[0-9a-f-]{36}$/.test(id) ? ((await magasin().get(`sortants/${id}`, { type: "json" })) as { numero: string; qui: string } | null) : null;
+  const s = /^[0-9a-f-]{36}$/.test(id) ? await magasin().get<{ numero: string; qui: string }>(`sortants/${id}`) : null;
   if (!s) return reponse(dire("Cet appel a expiré. Relancez-le depuis l'application."));
 
   if (etape === "2") {
@@ -31,5 +30,3 @@ export default async (req: Request) => {
       `</Gather>` + dire("Appel annulé."),
   );
 };
-
-export const config: Config = { path: "/depart", method: "POST" };

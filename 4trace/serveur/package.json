@@ -1,9 +1,7 @@
 {
-  "name": "4trace-serveur",
+  "name": "4trace-ligne",
   "private": true,
   "type": "module",
-  "dependencies": {
-    "@netlify/blobs": "^11.1.0",
-    "@netlify/functions": "^7.1.0"
-  }
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" }
 }

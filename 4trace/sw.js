@@ -1,5 +1,5 @@
 // À chaque mise en ligne, changer V : tous les fichiers sont repris d'un bloc.
-const V='4trace-2026-12-27b',F=['./','style.css','app.js','manifest.webmanifest','police/gabarito.woff2','police/nunito.woff2','icone-180.png','icone-192.png','icone-512.png'];
+const V='4trace-2026-12-27c',F=['./','style.css','app.js','manifest.webmanifest','police/gabarito.woff2','police/nunito.woff2','icone-180.png','icone-192.png','icone-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V&&k.startsWith('4trace-'))await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url),s=self.registration.scope;if(e.request.method!=='GET'||!u.href.startsWith(s))return;

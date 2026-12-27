@@ -1,6 +1,5 @@
 'use strict';
 /* 4TRACE : l'application. Le serveur (dossier serveur/) tient la ligne d'enregistrement et envoie les mails. */
-const SERVEUR='https://4trace-ligne.netlify.app';
 const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem('4trace-'+k))??d}catch{return d}},garder=(k,v)=>{try{localStorage.setItem('4trace-'+k,JSON.stringify(v))}catch{}};
 const SENS={sortant:'J’appelle',recu:'On m’appelle'},TYPES={client:'Client',fournisseur:'Fournisseur',autre:'Autre'};
@@ -68,9 +67,14 @@ function vueRegl(){const e=ETAT||{},reste=(e.manquants||[]).filter(x=>!x.startsW
 <section class="st"><h2>La ligne</h2><dl><dt>Numéro</dt><dd>${h(joli(e.ligne||'Pas encore trouvé'))}</dd><dt>Serveur</dt><dd>${h(CX.url.replace('https://',''))}</dd></dl>
 ${reste.length?`<p>Il manque encore : ${reste.map(h).join(', ')}.</p>`:''}
 <div class="row"><button class="alt" data-a="verifier">Vérifier la ligne</button>${e.ligne?'<button class="alt" data-a="contact">L’ajouter à mes contacts</button>':''}<button class="lk" data-a="couper">Déconnecter ce téléphone</button></div></section>`
-:`<section class="st"><h2>Brancher la ligne</h2><p>Entre la clé que tu as choisie dans Netlify.</p>
-<label class="f">Clé<input id="cle" type="password" autocomplete="off"></label>
-<label class="f">Adresse du serveur<input id="url" type="url" inputmode="url" autocapitalize="off" autocomplete="off" value="${SERVEUR}"></label><button data-a="brancher">Brancher</button></section>`}
+:`<section class="st"><h2>Brancher la ligne</h2><ol>
+<li><span><b>Twilio</b>, la ligne. Crée un compte, passe-le en payant (l’essai gratuit n’enregistre pas) et achète un numéro. Coche la France dans Voice, Geographic permissions.</span></li>
+<li><span><b>Resend</b>, les mails. Crée un compte avec l’adresse qui recevra les enregistrements, puis une clé API.</span></li>
+<li><span><b>Cloudflare</b>, le serveur. Workers &amp; Pages, Create application, Import a repository, puis <code>haitame08.github.io</code> avec le dossier <code>4trace/serveur</code>.</span></li>
+<li><span>Dans ce serveur, Settings, Variables &amp; Secrets, ajoute quatre secrets : <code>TWILIO_ACCOUNT_SID</code>, <code>TWILIO_AUTH_TOKEN</code>, <code>RESEND_API_KEY</code>, et <code>CLE_APPLI</code>, un mot de passe de 16 caractères ou plus que tu inventes.</span></li>
+<li><span>Entre ici l’adresse du serveur et ce mot de passe.</span></li></ol>
+<label class="f">Adresse du serveur<input id="url" type="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="4trace-ligne.….workers.dev"></label>
+<label class="f">Mot de passe (CLE_APPLI)<input id="cle" type="password" autocomplete="off"></label><button data-a="brancher">Brancher</button></section>`}
 <section class="st"><h2>Bon à savoir</h2><p>Enregistrer une conversation privée sans l’accord de l’autre est puni par la loi en France. C’est pour ça que la ligne annonce toujours l’enregistrement.</p><p>Le son reste chez Twilio et dans ta messagerie. Supprimer un appel ici l’efface chez Twilio, pas dans tes mails.</p></section>`}
 const ONG={enr:['Enregistrer','<path d="M5 10v4M9.7 6v12M14.3 4v16M19 9v6"/>'],appels:['Appels','<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'],regl:['Réglages','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>']};
 function rendre(){$('#app').innerHTML=`<main>${{enr:vueEnr,appels:vueAppels,regl:vueRegl}[VUE]()}</main>`;$('#nav').innerHTML='<div>'+Object.entries(ONG).map(([k,[t,d]])=>`<button data-a="vue" data-v="${k}"${k===VUE?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join('')+'</div>'}
@@ -106,7 +110,7 @@ const ACT={
  async mail(){const id=$('#dlg').dataset.id;await garderFiche(id);if(!CX){appel(id).mail='envoye';delete appel(id).erreur;garderAppels();rendre();return apercuMail(appel(id))}
   const r=await api('POST',`appels/${id}/mail`);const i=APPELS.findIndex(a=>a.id===id);APPELS[i]=r;garderAppels();rendre();if(r.mail==='echec')fiche(id);else $('#dlg').close();dire(etatMail(r))},
  async suppr(b){if(!b.dataset.sur){b.dataset.sur=1;b.textContent='Confirmer : effacer le son et la fiche';return}const id=$('#dlg').dataset.id;if(CX)await api('DELETE','appels/'+id);APPELS=APPELS.filter(a=>a.id!==id);garderAppels();$('#dlg').close();rendre();dire('Appel supprimé')},
- async brancher(){let u;try{u=new URL($('#url').value.trim())}catch{throw Error('Adresse du serveur incorrecte.')}if(u.protocol!=='https:'&&u.hostname!=='localhost')throw Error('L’adresse doit commencer par https://');const cle=$('#cle').value.trim();if(!cle)throw Error('Il manque la clé.');
+ async brancher(){let u;try{const v=$('#url').value.trim();u=new URL(/^https?:\/\//.test(v)?v:'https://'+v)}catch{throw Error('Adresse du serveur incorrecte.')}if(u.protocol!=='https:'&&u.hostname!=='localhost')throw Error('L’adresse doit commencer par https://');const cle=$('#cle').value.trim();if(!cle)throw Error('Il manque le mot de passe.');
   const avant=CX;CX={url:u.origin,cle};try{ETAT=await api('GET','etat')}catch(e){CX=avant;throw e}garder('cx',CX);garder('etat',ETAT);APPELS=[];rendre();dire('Ligne branchée');if(!ETAT.ligne&&!ETAT.manquants.some(x=>x.startsWith('TWILIO')))ETAT=await api('POST','ligne').finally(rendre);garder('etat',ETAT);charger()},
  async verifier(b){b.disabled=true;try{ETAT=await api('POST','ligne')}finally{b.disabled=false}garder('etat',ETAT);ERREUR='';rendre();dire(pret()?'Tout est prêt':'Il reste des réglages à faire')},
  couper(b){if(!b.dataset.sur){b.dataset.sur=1;b.textContent='Confirmer la déconnexion';return}for(const k of['cx','etat','appels','parti'])try{localStorage.removeItem('4trace-'+k)}catch{}CX=ETAT=null;ERREUR='';APPELS=lire('exemples',null)??exemples();rendre()},
@@ -125,4 +129,6 @@ rendre();charger();
 if('serviceWorker'in navigator){const c=navigator.serviceWorker.controller;
  // première visite passée par 4THEWIN, voisine sur la même adresse : on lui rend sa page d'accueil en cache
  if(c&&!c.scriptURL.startsWith(new URL('./',location.href).href))fetch(new URL('../',location.href)).catch(()=>{});
- navigator.serviceWorker.register('sw.js').catch(()=>{})}
+ navigator.serviceWorker.register('sw.js').catch(()=>{});
+ // nouvelle version : l'appli se recharge seule, sauf si une saisie est en cours
+ if(c)navigator.serviceWorker.addEventListener('controllerchange',()=>{const t=()=>!$('#dlg').open&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)?location.reload():setTimeout(t,1500);t()},{once:true})}

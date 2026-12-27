@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual, createHash } from "node:crypto";
-import { getStore } from "@netlify/blobs";
+import { env as bindings } from "cloudflare:workers";
+import type { Magasin } from "./index.mts";
 
-// Les seuls secrets, posés dans Netlify. Tout le reste se règle dans l'application.
+// Les seuls secrets, posés dans Cloudflare. Tout le reste se règle dans l'application.
 const CLES = [
   "TWILIO_ACCOUNT_SID", // compte Twilio, commence par AC
   "TWILIO_AUTH_TOKEN",
@@ -9,7 +10,7 @@ const CLES = [
   "CLE_APPLI", // mot de passe long, saisi une fois dans l'application
 ] as const;
 
-export const env = (n: string) => (Netlify.env.get(n) ?? "").trim();
+export const env = (n: string) => String((bindings as unknown as Record<string, unknown>)[n] ?? "").trim();
 
 export type Reglages = {
   mail: string; // reçoit les enregistrements
@@ -19,7 +20,7 @@ export type Reglages = {
 };
 
 export async function reglages(): Promise<Reglages> {
-  const r = (await magasin().get("reglages", { type: "json" })) as Partial<Reglages> | null;
+  const r = await magasin().get<Partial<Reglages>>("reglages");
   return { mail: "", numero: "", nom: "", ligne: "", ...r };
 }
 
@@ -58,9 +59,16 @@ export type Appel = {
   erreur?: string;
 };
 
-// Données gardées en Europe. La même région doit être donnée à chaque accès.
-export const magasin = () =>
-  getStore({ name: "4trace", region: "eu-central-1", consistency: "strong" });
+// Données gardées en Europe.
+export function magasin() {
+  const o = (bindings as unknown as { MAGASIN: DurableObjectNamespace<Magasin> }).MAGASIN.jurisdiction("eu").getByName("4trace");
+  return {
+    get: async <T,>(cle: string) => ((await o.get(cle)) ?? null) as T | null,
+    put: (cle: string, v: unknown, siNouveau = false) => o.put(cle, v, siNouveau),
+    delete: (cle: string) => o.delete(cle),
+    liste: async <T,>(prefixe: string) => (await o.liste(prefixe)) as [string, T][],
+  };
+}
 
 const texte = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, max) : "";
@@ -76,7 +84,7 @@ export function fiche(o: Record<string, unknown>) {
 
 export const idValide = (id: unknown): id is string => typeof id === "string" && /^RE[0-9a-f]{32}$/.test(id);
 
-const memes = (a: string, b: string) => {
+export const memes = (a: string, b: string) => {
   const h = (s: string) => createHash("sha256").update(s).digest();
   return timingSafeEqual(h(a), h(b));
 };
@@ -106,10 +114,12 @@ export function twilio(chemin: string, o: { method?: string; champs?: Record<str
   });
 }
 
+export const signerPiece = (id: string, fin: number) => createHmac("sha256", env("CLE_APPLI")).update(`piece:${id}:${fin}`).digest("hex");
+
 // Trouve le numéro acheté chez Twilio (un numéro français d'abord) et y branche la ligne.
 export async function trouverLigne(origine: string): Promise<string> {
   const r = await twilio("/IncomingPhoneNumbers.json?PageSize=50");
-  if (r.status === 401) throw new Error("Twilio refuse les clés. Vérifie TWILIO_ACCOUNT_SID et TWILIO_AUTH_TOKEN dans Netlify.");
+  if (r.status === 401) throw new Error("Twilio refuse les clés. Vérifie TWILIO_ACCOUNT_SID et TWILIO_AUTH_TOKEN dans Cloudflare.");
   if (!r.ok) throw new Error(`Twilio ne répond pas correctement (${r.status}).`);
   type N = { sid: string; phone_number: string; voice_url: string | null; capabilities?: { voice?: boolean } };
   const l = ((await r.json()) as { incoming_phone_numbers: N[] }).incoming_phone_numbers.filter((n) => n.capabilities?.voice !== false);
@@ -135,13 +145,13 @@ export async function poster(dest: string, cleUnique: string, contenu: Record<st
   });
   if (m.ok) return;
   const t = await m.text();
-  if (m.status === 401) throw new Error("Resend refuse la clé. Vérifie RESEND_API_KEY dans Netlify.");
+  if (m.status === 401) throw new Error("Resend refuse la clé. Vérifie RESEND_API_KEY dans Cloudflare.");
   if (m.status === 403 && /testing emails|own email/i.test(t)) throw new Error("Resend n'envoie qu'à l'adresse de ton compte Resend. Mets la même adresse dans les réglages.");
   throw new Error(`Le service de mail a refusé l'envoi (${m.status}) : ${t.slice(0, 200)}`);
 }
 
 // Envoie l'enregistrement par mail et note le résultat dans la fiche.
-export async function envoyer(a: Appel, cleUnique: string): Promise<Appel> {
+export async function envoyer(a: Appel, cleUnique: string, origine: string): Promise<Appel> {
   try {
     const { mail: dest } = await reglages();
     if (!dest) throw new Error("Aucune adresse mail n'est réglée dans l'application.");
@@ -153,8 +163,9 @@ export async function envoyer(a: Appel, cleUnique: string): Promise<Appel> {
       r = await twilio(mp3);
     }
     if (!r.ok) throw new Error(`Enregistrement introuvable chez Twilio (${r.status})`);
-    const audio = Buffer.from(await r.arrayBuffer());
-    const joint = audio.length <= MAX_PIECE;
+    await r.body?.cancel(); // le service de mail ira chercher le son lui-même
+    const joint = Number(r.headers.get("content-length") ?? 0) <= MAX_PIECE;
+    const fin = Date.now() + 3600_000;
 
     const d = new Date(a.debut);
     const date = d.toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "full", timeStyle: "short" });
@@ -174,7 +185,7 @@ export async function envoyer(a: Appel, cleUnique: string): Promise<Appel> {
       text: lignes.map(([k, v]) => `${k} : ${v}`).join("\n") + `\n\n${suite}`,
       html: `<div style="font:16px/1.5 system-ui,sans-serif"><table cellpadding="4">${lignes
         .map(([k, v]) => `<tr><td style="color:#666;vertical-align:top">${k}</td><td>${xml(v).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table><p>${suite}</p></div>`,
-      ...(joint ? { attachments: [{ filename: nomFichier, content: audio.toString("base64") }] } : {}),
+      ...(joint ? { attachments: [{ filename: nomFichier, path: `${origine}/piece?id=${a.id}&fin=${fin}&s=${signerPiece(a.id, fin)}`, content_type: "audio/mpeg" }] } : {}),
     });
     a = { ...a, mail: joint ? "envoye" : "sans-piece", erreur: undefined };
   } catch (e) {
@@ -182,8 +193,8 @@ export async function envoyer(a: Appel, cleUnique: string): Promise<Appel> {
     a = { ...a, mail: "echec", erreur: e instanceof Error ? e.message : "Erreur inconnue" };
   }
   // La fiche a pu être modifiée dans l'application pendant l'envoi : seul l'état du mail change ici.
-  const actuelle = ((await magasin().get(`appels/${a.id}`, { type: "json" })) as Appel | null) ?? a;
+  const actuelle = (await magasin().get<Appel>(`appels/${a.id}`)) ?? a;
   const b: Appel = { ...actuelle, mail: a.mail, erreur: a.erreur };
-  await magasin().setJSON(`appels/${a.id}`, b);
+  await magasin().put(`appels/${a.id}`, b);
   return b;
 }

@@ -1,8 +1,7 @@
 // Twilio prévient ici que l'enregistrement est terminé : on crée la fiche et on envoie le mail.
-import type { Config, Context } from "@netlify/functions";
-import { type Appel, deTwilio, envoyer, fiche, idValide, magasin } from "../../lib/commun.mts";
+import { type Appel, deTwilio, envoyer, fiche, idValide, magasin } from "./commun.mts";
 
-export default async (req: Request, context: Context) => {
+export default async (req: Request, context: ExecutionContext) => {
   const p = await deTwilio(req);
   if (!p) return new Response("Refusé", { status: 403 });
   if (p.RecordingStatus !== "completed" || !idValide(p.RecordingSid)) return new Response(null, { status: 204 });
@@ -16,16 +15,13 @@ export default async (req: Request, context: Context) => {
   type Fiche = Record<string, unknown> & { le: number; numero?: string };
   const sortant = new URL(req.url).searchParams.get("s");
   const cle = sortant && /^[0-9a-f-]{36}$/.test(sortant) ? `sortants/${sortant}` : "prochain";
-  const f = (await m.get(cle, { type: "json" })) as Fiche | null;
+  const f = await m.get<Fiche>(cle);
   const bon = f && (cle !== "prochain" || (f.le <= t0 + 60_000 && t0 - f.le < 15 * 60_000));
 
   const a: Appel = { id: p.RecordingSid, debut: new Date(t0).toISOString(), duree, ...fiche(bon ? f : {}), ...(bon && f.numero ? { numero: f.numero } : {}), mail: "attente" };
-  const { modified } = await m.setJSON(`appels/${a.id}`, a, { onlyIfNew: true });
-  if (!modified) return new Response(null, { status: 204 }); // déjà traité
+  if (!(await m.put(`appels/${a.id}`, a, true))) return new Response(null, { status: 204 }); // déjà traité
   if (bon) await m.delete(cle);
 
-  context.waitUntil(envoyer(a, `4trace-${a.id}`));
+  context.waitUntil(envoyer(a, `4trace-${a.id}`, new URL(req.url).origin));
   return new Response(null, { status: 204 });
 };
-
-export const config: Config = { path: "/enregistrement", method: "POST" };

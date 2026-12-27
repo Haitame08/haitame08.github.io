@@ -1,7 +1,6 @@
 // Ce que l'application demande au serveur. Tout passe par la clé.
-import type { Config } from "@netlify/functions";
 import { randomUUID } from "node:crypto";
-import { type Appel, cleValide, envoyer, env, fiche, idValide, magasin, manquants, numero, poster, reglages, trouverLigne, twilio } from "../../lib/commun.mts";
+import { type Appel, cleValide, envoyer, env, fiche, idValide, magasin, manquants, numero, poster, reglages, trouverLigne, twilio } from "./commun.mts";
 
 async function traiter(req: Request): Promise<Response> {
   if (!cleValide(req)) return Response.json({ erreur: "Clé refusée" }, { status: 401 });
@@ -13,7 +12,7 @@ async function traiter(req: Request): Promise<Response> {
   };
 
   const non = (erreur: string, status = 400) => Response.json({ erreur }, { status });
-  const origine = new URL(req.url).origin.replace(/^http:/, "https:");
+  const origine = new URL(req.url).origin;
   const etat = async () => {
     const r = await reglages();
     return Response.json({ ...r, manquants: manquants(r) });
@@ -24,7 +23,7 @@ async function traiter(req: Request): Promise<Response> {
   // Cherche le numéro chez Twilio : au branchement, ou après un changement de numéro.
   if (quoi === "ligne" && req.method === "POST") {
     try {
-      await m.setJSON("reglages", { ...(await reglages()), ligne: await trouverLigne(origine) });
+      await m.put("reglages", { ...(await reglages()), ligne: await trouverLigne(origine) });
     } catch (e) {
       return non((e as Error).message, 502);
     }
@@ -37,7 +36,7 @@ async function traiter(req: Request): Promise<Response> {
     const mail = String(c.mail ?? "").trim();
     if (!n) return non("Ton numéro de téléphone n'est pas valide.");
     if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(mail) || mail.length > 200) return non("L'adresse mail n'est pas valide.");
-    await m.setJSON("reglages", { ...(await reglages()), numero: n, mail, nom: fiche({ qui: c.nom }).qui });
+    await m.put("reglages", { ...(await reglages()), numero: n, mail, nom: fiche({ qui: c.nom }).qui });
     return etat();
   }
 
@@ -61,8 +60,9 @@ async function traiter(req: Request): Promise<Response> {
     const n = numero(c.numero);
     if (!n) return non("Ce numéro n'est pas valide.");
     if (n === r.numero) return non("C'est ton propre numéro.");
+    for (const [k, v] of await m.liste<{ le: number }>("sortants/")) if (Date.now() - v.le > 86_400_000) await m.delete(k);
     const id = randomUUID();
-    await m.setJSON(`sortants/${id}`, { ...fiche(c), numero: n, le: Date.now() });
+    await m.put(`sortants/${id}`, { ...fiche(c), numero: n, le: Date.now() });
     const a = await twilio("/Calls.json", { champs: { To: r.numero, From: r.ligne, Url: `${origine}/depart?id=${id}`, Method: "POST", Timeout: "25" } });
     if (!a.ok) {
       await m.delete(`sortants/${id}`);
@@ -75,26 +75,25 @@ async function traiter(req: Request): Promise<Response> {
   }
 
   if (quoi === "prochain" && req.method === "PUT") {
-    await m.setJSON("prochain", { ...fiche(await corps()), le: Date.now() });
+    await m.put("prochain", { ...fiche(await corps()), le: Date.now() });
     return Response.json({ ok: true });
   }
 
   if (quoi === "appels" && !id && req.method === "GET") {
-    const { blobs } = await m.list({ prefix: "appels/" });
-    const tous = (await Promise.all(blobs.map((b) => m.get(b.key, { type: "json" })))).filter(Boolean) as Appel[];
+    const tous = (await m.liste<Appel>("appels/")).map(([, a]) => a);
     return Response.json(tous.sort((a, b) => b.debut.localeCompare(a.debut)));
   }
 
   if (quoi === "appels" && idValide(id)) {
-    const a = (await m.get(`appels/${id}`, { type: "json" })) as Appel | null;
+    const a = await m.get<Appel>(`appels/${id}`);
     if (!a) return Response.json({ erreur: "Appel introuvable" }, { status: 404 });
 
     if (!action && req.method === "PATCH") {
       const b = { ...a, ...fiche({ ...a, ...(await corps()) }) };
-      await m.setJSON(`appels/${id}`, b);
+      await m.put(`appels/${id}`, b);
       return Response.json(b);
     }
-    if (action === "mail" && req.method === "POST") return Response.json(await envoyer(a, `4trace-${id}-${Date.now()}`));
+    if (action === "mail" && req.method === "POST") return Response.json(await envoyer(a, `4trace-${id}-${Date.now()}`, origine));
     if (action === "son" && req.method === "GET") {
       const r = await twilio(`/Recordings/${id}.mp3`);
       if (!r.ok) return Response.json({ erreur: "Enregistrement introuvable" }, { status: 502 });
@@ -120,9 +119,4 @@ export default async (req: Request) => {
   r.headers.set("Access-Control-Max-Age", "86400");
   r.headers.set("Vary", "Origin");
   return r;
-};
-
-export const config: Config = {
-  path: "/api/*",
-  rateLimit: { windowSize: 60, windowLimit: 120, aggregateBy: ["ip", "domain"] },
 };
