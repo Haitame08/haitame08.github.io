@@ -1,7 +1,7 @@
 'use strict';
 const VER='27/12/2026 c';
 /* Nom du compteur GoatCounter (NOM.goatcounter.com). Vide : rien n'est envoyé. Le même nom doit figurer dans la CSP d'index.html. */
-const CPT='';
+const CPT='4phases';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(n*864e5));
 const long=n=>fmt(n,{weekday:'long',day:'numeric',month:'long'}),short=n=>fmt(n,{day:'numeric',month:'short'}),full=n=>fmt(n,{day:'numeric',month:'long',year:'numeric'}),cap=s=>s[0].toUpperCase()+s.slice(1);

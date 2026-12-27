@@ -10,7 +10,7 @@ L'application s'adapte à la situation de chaque personne : cycle naturel, irré
 - `app.js` : l'interface, les profils, le code, la sauvegarde chiffrée.
 - `sw.js` : fonctionnement hors réseau. Changer `V` à chaque mise en ligne.
 - `rappels/` : les agendas « prendre des nouvelles », créés par `node outils/rappels.js` à partir de `outils/messages.js`.
-- Aucun serveur, aucun compte, aucun service payant : des fichiers statiques et le code source, rien d'autre.
+- Aucun service payant : des fichiers statiques et le code source. Seul envoi : un compte anonyme (GoatCounter, open source), une fois à l'installation puis une fois par mois, désactivable dans les réglages. Ni prénom, ni note, ni situation.
 - Accès sur invitation : le dépôt ne contient que l'empreinte du code.
 - Polices : Gabarito et Nunito Sans, licence SIL OFL 1.1.
 
