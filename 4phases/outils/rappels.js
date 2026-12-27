@@ -1,0 +1,7 @@
+// Fabrique les 144 agendas du dossier rappels/ (une heure, un rythme). Lancer : node outils/rappels.js
+const fs=require('fs'),D=__dirname+'/../';const m={exports:{}};new Function('module',fs.readFileSync(D+'moteur.js','utf8').replace(/if\(typeof module[^\n]*/,'')+fs.readFileSync(D+'outils/messages.js','utf8').replace(/'use strict';/,'').replace(/if\(typeof module[^\n]*/,'')+';module.exports={MSG,toN,toS}')(m);const{MSG,toN,toS}=m.exports;
+const T=s=>s.replace(/[\\;,]/g,'\\$&'),pl=l=>{let o='',b=Buffer.from(l);if(b.length<=74)return l;let c='',n=0;for(const x of l){const k=Buffer.byteLength(x);if(n+k>73){o+=(o?'\r\n ':'')+c;c='';n=0}c+=x;n+=k}return o+'\r\n '+c};
+let nb=0;for(let h=0;h<1440;h+=30)for(const f of [1,2,7]){const H=h/60|0,hm=String(H).padStart(2,'0')+String(h%60).padStart(2,'0'),L=H<11?MSG.matin:H<18?MSG.jour:MSG.soir;
+ const ev=L.flatMap(([t,b],i)=>['BEGIN:VEVENT',`UID:nouvelles-${i}@4phases`,'DTSTAMP:20261226T220000Z',`DTSTART:${toS(toN('2026-12-27')+i*f).replace(/-/g,'')}T${hm}00`,'DURATION:PT5M',`RRULE:FREQ=DAILY;INTERVAL=${L.length*f}`,'SUMMARY:'+T(t),'DESCRIPTION:'+T(b+' Ouvre 4PHASES pour noter ta journée.'),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+T(t),'TRIGGER:PT0S','END:VALARM','END:VEVENT']);
+ fs.writeFileSync(D+`rappels/${hm}-${f}.ics`,['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//4PHASES//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH',...ev,'END:VCALENDAR'].map(pl).join('\r\n')+'\r\n');nb++}
+console.log(nb,'agendas');

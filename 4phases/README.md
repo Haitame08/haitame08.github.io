@@ -6,10 +6,11 @@ L'application s'adapte à la situation de chaque personne : cycle naturel, irré
 
 - `moteur.js` : tous les calculs, sans affichage (cycles, prévisions, ovulation, habitudes, points à surveiller).
 - `fiches.js` : les fiches d'information et leurs sources.
+- `blocs.js` : les blocs de chaque page. Une entrée dans `BL` ajoute un bloc ; `DISP` règle ce qui s'affiche par défaut selon la situation.
 - `app.js` : l'interface, les profils, le code, la sauvegarde chiffrée.
 - `sw.js` : fonctionnement hors réseau. Changer `V` à chaque mise en ligne.
-- `messages.js` : les messages « prendre des nouvelles », écrits par le téléphone lui-même.
-- `serveur/worker.js` : l'envoi des rappels (Cloudflare Worker et base D1). Il connaît l'adresse technique du téléphone, l'heure choisie et le dernier jour noté, jamais de prénom ni de note.
+- `rappels/` : les agendas « prendre des nouvelles », créés par `node outils/rappels.js` à partir de `outils/messages.js`.
+- Aucun serveur, aucun compte, aucun service payant : des fichiers statiques et le code source, rien d'autre.
 - Accès sur invitation : le dépôt ne contient que l'empreinte du code.
 - Polices : Gabarito et Nunito Sans, licence SIL OFL 1.1.
 
