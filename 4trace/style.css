@@ -33,3 +33,4 @@ body.plein{padding-bottom:0}body.plein nav{display:none}
 .cours{min-height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}.cours .lk{align-self:center}
 .temps{font:700 60px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}.rec{font-weight:700;color:var(--c)}
 .niv{display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:center;text-align:left}.niv div{height:12px;border-radius:6px;background:var(--vp);overflow:hidden}.niv i{display:block;height:100%;width:0;background:var(--v);border-radius:6px}
+.enorme{min-height:200px;font-size:30px;border-radius:32px}
